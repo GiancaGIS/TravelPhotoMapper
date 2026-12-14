@@ -549,4 +549,6 @@ screen during command-line checks and license extraction.
 .\TravelPhotoMapper.exe --licenses .\TravelPhotoMapper-licenses
 ```
 
-The software is provided as is, without warranty. See the license for details.
+## Disclaimer
+
+The software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
