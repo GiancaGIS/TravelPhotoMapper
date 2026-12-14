@@ -1,23 +1,23 @@
 from __future__ import annotations
 
+from bisect import bisect_left
 from datetime import date
 from pathlib import Path
 
-from PyQt6.QtCore import QSettings, Qt, QThread, QThreadPool, QSize, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QCloseEvent, QDesktopServices, QIcon, QKeyEvent, QPixmap
-from PyQt6.QtWidgets import (
+from PySide6.QtCore import QEvent, QSettings, Qt, QThread, QThreadPool, QSize, QTimer, QUrl, Signal, Slot
+from PySide6.QtGui import QCloseEvent, QDesktopServices, QIcon, QKeyEvent, QPixmap, QShortcut, QKeySequence
+from PySide6.QtWidgets import (
     QMainWindow, QWidget, QFileDialog, QHBoxLayout, QVBoxLayout, QPushButton,
     QLabel, QListWidget, QListWidgetItem, QSplitter, QLineEdit, QFrame,
     QProgressBar, QMessageBox, QScrollArea, QGridLayout, QComboBox, QCheckBox,
     QListView, QAbstractItemView, QStyle, QInputDialog, QMenu, QToolButton,
-    QDialog, QProgressDialog,
+    QDialog, QProgressDialog, QSizePolicy, QButtonGroup, QApplication,
 )
 
-from travel_photo_mapper.app_info import APP_NAME, APP_VERSION
+from travel_photo_mapper.app_info import APP_AUTHOR, APP_NAME, APP_VERSION
 from travel_photo_mapper.i18n import LANGUAGES, detect_system_language, get_language, set_language, tr, trn
 from travel_photo_mapper.models.photo import PhotoInfo
 from travel_photo_mapper.services.photo_scanner import PhotoScannerWorker
-from travel_photo_mapper.services.thumbnail_service import load_pixmap
 from travel_photo_mapper.services.thumbnail_worker import ThumbnailWorker
 from travel_photo_mapper.services.trip_service import build_stages, TripStage
 from travel_photo_mapper.services.export_service import export_geojson, export_gpx
@@ -27,75 +27,37 @@ from travel_photo_mapper.services.update_service import UpdateChecker, UpdateRes
 from travel_photo_mapper.ui.saved_trips_dialog import SavedTripsDialog
 from travel_photo_mapper.ui.album_export_dialog import AlbumExportDialog
 from travel_photo_mapper.ui.map_widget import MapWidget
+from travel_photo_mapper.ui.basemap_button import BasemapButton
 from travel_photo_mapper.ui.photo_viewer import PhotoViewer
 from travel_photo_mapper.ui.timeline_widget import TimelineWidget
 from travel_photo_mapper.ui.update_toast import UpdateToast
-
-
-STYLE = """
-QMainWindow, QWidget {
-    background:#f3f6f6; color:#20282a; font-family:"Segoe UI"; font-size:13px;
-}
-QFrame#topBar, QFrame#panel {
-    background:#ffffff; border:1px solid #dce2e3; border-radius:6px;
-}
-QPushButton, QComboBox, QToolButton {
-    min-height:30px; background:#ffffff; border:1px solid #cfd7d9;
-    border-radius:5px; padding:3px 9px;
-}
-QPushButton:hover, QComboBox:hover, QToolButton:hover { border-color:#0b8790; background:#f7fbfb; }
-QPushButton:pressed { background:#e8f4f4; }
-QPushButton:disabled, QComboBox:disabled, QToolButton:disabled { color:#9aa4a6; background:#f3f5f5; }
-QPushButton#openButton {
-    background:#ffc928; border-color:#e3ac00; color:#202124; font-weight:700;
-}
-QPushButton#openButton:hover { background:#ffd555; border-color:#c99400; }
-QPushButton[compact="true"] { min-width:30px; max-width:34px; padding:2px; }
-QLineEdit {
-    min-height:30px; background:#ffffff; border:1px solid #cfd7d9;
-    border-radius:5px; padding:3px 9px; selection-background-color:#0b8790;
-}
-QLineEdit:focus, QComboBox:focus { border:1px solid #0b8790; }
-QLabel, QCheckBox { background:transparent; }
-QLabel#brandTitle { font-size:16px; font-weight:700; color:#172326; }
-QLabel#sectionTitle { font-size:14px; font-weight:700; color:#263235; }
-QLabel#subtle, QLabel#metadataLabel { color:#6b7679; }
-QLabel#metadataLabel { font-size:12px; font-weight:600; }
-QLabel#metadataValue { color:#20282a; }
-QLabel#photoPreview { background:#edf1f1; border:1px solid #e0e5e6; border-radius:5px; }
-QListWidget#photoGallery { background:#ffffff; border:none; outline:none; }
-QListWidget#photoGallery::item {
-    background:#ffffff; border:2px solid transparent; border-radius:5px;
-    padding:4px; color:#30383a; font-size:12px;
-}
-QListWidget#photoGallery::item:hover { background:#f5f8f8; border-color:#c7d7d9; }
-QListWidget#photoGallery::item:selected {
-    background:#fff8df; color:#202124; border:2px solid #f0ad00;
-}
-QScrollArea { background:#ffffff; border:none; }
-QScrollBar:vertical { background:#f0f3f3; width:9px; margin:0; }
-QScrollBar::handle:vertical { background:#b7c2c4; min-height:28px; border-radius:4px; }
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }
-QSplitter::handle { background:#dfe5e6; }
-QSplitter::handle:hover { background:#8abfc3; }
-QCheckBox { spacing:6px; }
-QCheckBox::indicator { width:16px; height:16px; }
-QCheckBox::indicator:unchecked { border:1px solid #aeb9bb; border-radius:3px; background:#fff; }
-QCheckBox::indicator:checked { border:1px solid #b88a00; border-radius:3px; background:#ffc928; }
-QProgressBar { border:1px solid #d3dcdd; border-radius:3px; background:#eef2f2; height:7px; text-align:center; }
-QProgressBar::chunk { background:#0b8790; border-radius:2px; }
-"""
+from travel_photo_mapper.services.track_service import Track
+from travel_photo_mapper.ui.journey_views import Home, Statistics, PhotoDelegate
+from travel_photo_mapper.ui.journey_actions import JourneyActions
+from travel_photo_mapper.ui.theme import control_icon
+from travel_photo_mapper.services.photo_edits import PhotoEdits
 
 
 class ClickableLabel(QLabel):
-    double_clicked = pyqtSignal()
+    double_clicked = Signal()
+    resized = Signal()
+
+    def event(self, event):
+        handled = super().event(event)
+        if event.type() == QEvent.Type.DevicePixelRatioChange:
+            self.resized.emit()
+        return handled
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.resized.emit()
 
     def mouseDoubleClickEvent(self, event):
         self.double_clicked.emit()
         event.accept()
 
 
-class MainWindow(QMainWindow):
+class MainWindow(JourneyActions, QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {APP_VERSION}")
@@ -112,10 +74,19 @@ class MainWindow(QMainWindow):
         self._play_pos = 0
         self._thumbnail_generation = 0
         self._items_by_index: dict[int, QListWidgetItem] = {}
-        self._thumbnail_pool = QThreadPool.globalInstance()
+        self._thumbnail_pool = QThreadPool(self)
+        self._thumbnail_pool.setMaxThreadCount(3)
+        self._preview_pool = QThreadPool(self)
+        self._preview_pool.setMaxThreadCount(1)
+        self._preview_generation = 0
+        self._preview_timer = QTimer(self)
+        self._preview_timer.setSingleShot(True)
+        self._preview_timer.timeout.connect(self._load_preview)
+        self._gallery_window = set()
         self._photo_viewer: PhotoViewer | None = None
         self._preview_source = QPixmap()
         self._suppress_map_focus = False
+        self._map_dirty = False
         self._counter_state: tuple[str, dict] = ("status", {"key": "counter.empty"})
         self.trip_service = SavedTripService()
         self._current_folder: Path | None = None
@@ -141,10 +112,23 @@ class MainWindow(QMainWindow):
         self.filter_timer.setInterval(250)
         self.filter_timer.timeout.connect(self.apply_filter)
 
+        self.edits = PhotoEdits([], None)
+        self.track = None
+        self.cover = None
+        self.view = "home"
+        self._map_layout = None
         self._build_ui()
         self.update_toast = UpdateToast(self.centralWidget())
         self.update_toast.release_requested.connect(lambda url: QDesktopServices.openUrl(QUrl(url)))
-        self.setStyleSheet(STYLE)
+        self.setAcceptDrops(True)
+        self._cancel_pick = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
+        self._cancel_pick.setEnabled(False)
+        self.pick_btn.toggled.connect(self._cancel_pick.setEnabled)
+        self._cancel_pick.activated.connect(lambda: self.pick_btn.setChecked(False))
+        self._theme_changed()
+        QApplication.styleHints().colorSchemeChanged.connect(self._theme_changed)
+        self._translate_views()
+        self.switch_view("home")
         self._restore_settings()
 
     def _build_ui(self):
@@ -159,6 +143,7 @@ class MainWindow(QMainWindow):
         brand_icon = QLabel(); brand_icon.setFixedSize(30, 30)
         brand_icon.setPixmap(self.windowIcon().pixmap(28, 28)); brand_icon.setScaledContents(True)
         self.brand_title = QLabel(APP_NAME); self.brand_title.setObjectName("brandTitle")
+        self.brand_title.setToolTip(f"{APP_NAME} {APP_VERSION}\n{APP_AUTHOR}")
         self.open_btn = QPushButton(tr("toolbar.open_folder")); self.open_btn.setObjectName("openButton")
         self.open_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DirOpenIcon))
         self.open_btn.clicked.connect(self.choose_folder)
@@ -173,8 +158,6 @@ class MainWindow(QMainWindow):
         self.cancel_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogCancelButton))
         self.cancel_btn.setVisible(False)
         self.cancel_btn.clicked.connect(self.cancel_scan)
-        self.path_edit = QLineEdit(); self.path_edit.setReadOnly(True)
-        self.path_edit.setPlaceholderText(tr("toolbar.folder_placeholder"))
         self.search_edit = QLineEdit(); self.search_edit.setPlaceholderText(tr("toolbar.search_placeholder"))
         self.search_edit.textChanged.connect(lambda _text: self.filter_timer.start())
         self.counter = QLabel(tr("counter.empty")); self.counter.setObjectName("subtle")
@@ -186,42 +169,85 @@ class MainWindow(QMainWindow):
         self.language_combo.setCurrentIndex(self.language_combo.findData(get_language()))
         self.language_combo.currentIndexChanged.connect(self._change_language)
 
-        self.export_geojson_btn = QPushButton("GeoJSON")
-        self.export_geojson_btn.clicked.connect(self.export_geojson_clicked)
-        self.export_gpx_btn = QPushButton("GPX")
-        self.export_gpx_btn.clicked.connect(self.export_gpx_clicked)
-        self.export_album_btn = QPushButton(tr("album.button"))
-        self.export_album_btn.clicked.connect(self.export_album_clicked)
-
+        self.export_menu = QToolButton()
+        self.export_menu.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QMenu(self.export_menu)
+        self.export_album_btn = menu.addAction(tr("album.button"), self.export_album_clicked)
+        self.export_geojson_btn = menu.addAction("GeoJSON", self.export_geojson_clicked)
+        self.export_gpx_btn = menu.addAction("GPX", self.export_gpx_clicked)
+        self.export_menu.setMenu(menu)
+        self.theme = QComboBox()
+        for mode in ("auto", "light", "dark"):
+            self.theme.addItem(tr("v2."+mode), mode)
+        self.theme.setCurrentIndex(max(0, self.theme.findData(self.settings.value("theme", "auto"))))
+        self.theme.currentIndexChanged.connect(self._theme_changed)
         tb.addWidget(brand_icon)
         tb.addWidget(self.brand_title)
-        tb.addSpacing(5)
-        tb.addWidget(self.open_btn)
-        tb.addWidget(self.trips_btn)
-        tb.addWidget(self.cancel_btn)
-        tb.addWidget(self.path_edit, 1)
-        tb.addWidget(self.counter)
-        tb.addWidget(self.export_geojson_btn)
-        tb.addWidget(self.export_gpx_btn)
-        tb.addWidget(self.export_album_btn)
+        tb.addStretch()
+        self.navigation = {}
+        self.nav_group = QButtonGroup(self)
+        for key in ("home", "map", "album", "stats"):
+            btn = QPushButton()
+            btn.setObjectName("nav")
+            btn.setCheckable(True)
+            btn.clicked.connect(lambda _, k=key: self.switch_view(k))
+            self.nav_group.addButton(btn)
+            self.navigation[key] = btn
+            tb.addWidget(btn)
+        tb.addStretch()
+        tb.addWidget(self.theme)
         tb.addWidget(self.language_combo)
         outer.addWidget(toolbar)
+        self.context = QWidget()
+        actions = QHBoxLayout(self.context)
+        actions.setContentsMargins(2, 0, 2, 0)
+        self.trip_name = QLabel()
+        self.trip_name.setObjectName("pageTitle")
+        self.trip_name.setTextFormat(Qt.TextFormat.PlainText)
+        self.trip_name.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.counter.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        actions.addWidget(self.trip_name, 2)
+        actions.addWidget(self.counter, 3)
+        actions.addWidget(self.open_btn)
+        actions.addWidget(self.cancel_btn)
+        actions.addWidget(self.trips_btn)
+        self.track_btn = QToolButton()
+        self.track_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        track_menu = QMenu(self.track_btn)
+        self.import_action = track_menu.addAction("", self.import_track)
+        self.match_action = track_menu.addAction("", self.match_track)
+        self.remove_action = track_menu.addAction("", self.remove_track)
+        self.track_btn.setMenu(track_menu)
+        actions.addWidget(self.track_btn)
+        actions.addWidget(self.export_menu)
+        outer.addWidget(self.context)
+        self.home = Home()
+        self.home.browse.connect(self.choose_folder)
+        self.home.manage.connect(self.open_saved_trips)
+        self.home.requested.connect(self.reopen)
+        self.home.resume.connect(lambda: self.switch_view("map"))
+        outer.addWidget(self.home, 1)
+        self.filters = QWidget()
+        self.filter_row = QHBoxLayout(self.filters)
+        self.filter_row.setContentsMargins(2, 0, 2, 0)
+        outer.addWidget(self.filters)
+        self.album_view = None
+        self.content_layout = outer
+        self.stats = Statistics()
+        outer.addWidget(self.stats, 1)
 
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
         self.splitter.setHandleWidth(4)
+        self.splitter.setChildrenCollapsible(False)
         splitter = self.splitter
 
         left = QFrame(); left.setObjectName("panel"); left.setMinimumWidth(288)
         left_l = QVBoxLayout(left); left_l.setContentsMargins(10, 10, 10, 10); left_l.setSpacing(7)
         self.gallery_title = QLabel(tr("gallery.title")); self.gallery_title.setObjectName("sectionTitle")
         left_l.addWidget(self.gallery_title)
-        left_l.addWidget(self.search_edit)
 
-        self.filters_caption = QLabel(tr("filters.label")); self.filters_caption.setObjectName("subtle")
-        left_l.addWidget(self.filters_caption)
-        filter_grid = QGridLayout()
-        filter_grid.setContentsMargins(0, 0, 0, 0)
-        filter_grid.setHorizontalSpacing(6); filter_grid.setVerticalSpacing(6)
+
+
         self.day_filter = QComboBox(); self.day_filter.addItem(tr("filters.all_days"), None)
         self._compact_combo(self.day_filter, 12)
         self.day_filter.currentIndexChanged.connect(self.apply_filter)
@@ -236,16 +262,29 @@ class MainWindow(QMainWindow):
         self.gps_filter.currentIndexChanged.connect(self.apply_filter)
         self.route_check = QCheckBox(tr("filters.route")); self.route_check.setChecked(True)
         self.route_check.toggled.connect(self._toggle_route)
-        self.heat_check = QCheckBox(tr("filters.heatmap"))
-        self.heat_check.toggled.connect(self._toggle_heatmap)
         self.trip_summary = QLabel(tr("trip.none")); self.trip_summary.setObjectName("subtle")
-        filter_grid.addWidget(self.day_filter, 0, 0)
-        filter_grid.addWidget(self.gps_filter, 0, 1)
-        filter_grid.addWidget(self.stage_filter, 1, 0, 1, 2)
-        left_l.addLayout(filter_grid)
+        self.favorite_filter = QPushButton()
+        self.favorite_filter.setCheckable(True)
+        self.favorite_filter.clicked.connect(self.apply_filter)
+        self.reset_btn = QPushButton("×")
+        self.reset_btn.clicked.connect(self.reset_search)
+        self.search_edit.setClearButtonEnabled(True)
+        self.filter_row.addWidget(self.search_edit, 2)
+        for control in (self.day_filter, self.stage_filter, self.gps_filter, self.favorite_filter, self.reset_btn):
+            self.filter_row.addWidget(control)
+        self.detail_toggle = QPushButton()
+        self.detail_toggle.setCheckable(True)
+        self.detail_toggle.setChecked(True)
+        self.detail_toggle.clicked.connect(lambda: self.switch_view(self.view))
+        self.filter_row.addWidget(self.detail_toggle)
         left_l.addWidget(self.trip_summary)
+        self.no_results = QLabel()
+        self.no_results.setWordWrap(True)
+        left_l.addWidget(self.no_results)
 
         self.photo_list = QListWidget(); self.photo_list.setObjectName("photoGallery")
+        self.photo_list.setAcceptDrops(False)
+        self.photo_list.setItemDelegate(PhotoDelegate(self.photo_list))
         self.photo_list.setViewMode(QListView.ViewMode.ListMode)
         self.photo_list.setResizeMode(QListView.ResizeMode.Adjust)
         self.photo_list.setMovement(QListView.Movement.Static)
@@ -260,25 +299,47 @@ class MainWindow(QMainWindow):
         self.photo_list.setIconSize(QSize(120, 72))
         self.photo_list.currentRowChanged.connect(self.on_photo_selected)
         self.photo_list.itemDoubleClicked.connect(lambda _item: self.open_photo_viewer())
+        self.photo_list.verticalScrollBar().valueChanged.connect(self.queue_thumbnails)
+        self.photo_list.verticalScrollBar().rangeChanged.connect(self.queue_thumbnails)
+        self.thumbnail_timer = QTimer(self)
+        self.thumbnail_timer.setSingleShot(True)
+        self.thumbnail_timer.timeout.connect(self._visible_thumbnails)
+        self._queued = set()
+        self._running_thumbs = set()
         left_l.addWidget(self.photo_list, 1)
         splitter.addWidget(left)
 
         center = QFrame(); center.setObjectName("panel")
         center_l = QVBoxLayout(center); center_l.setContentsMargins(8, 8, 8, 8); center_l.setSpacing(7)
         map_header = QHBoxLayout()
-        self.map_title = QLabel(tr("map.title")); self.map_title.setObjectName("sectionTitle")
+        self.map_title = QLabel(tr("v2.map")); self.map_title.setObjectName("sectionTitle")
         self.map_home_btn = QPushButton("🏠"); self.map_home_btn.setProperty("compact", True)
-        self.map_home_btn.setStyleSheet("font-size:18px; color:#48575a;")
+        self.map_home_btn.setObjectName("mapHome")
         self.map_home_btn.setToolTip(tr("map.full_extent"))
         map_header.addWidget(self.map_title)
         map_header.addStretch(1)
         map_header.addWidget(self.route_check)
-        map_header.addWidget(self.heat_check)
         map_header.addWidget(self.map_home_btn)
         center_l.addLayout(map_header)
         self.map_widget = MapWidget(); self.map_widget.photo_selected.connect(self.select_original_index)
+        self.basemap_button = BasemapButton(getattr(self.map_widget, "basemaps", None), self)
+        map_header.insertWidget(2, self.basemap_button)
+        self.map_widget.setAcceptDrops(False)
+        if hasattr(self.map_widget, "original_requested"):
+            self.map_widget.original_requested.connect(self._open_map_original)
         self.map_home_btn.clicked.connect(self.map_widget.fit_all_photos)
+        if hasattr(self.map_widget, "position_clicked"):
+            self.map_widget.position_clicked.connect(self.position_clicked)
+        self.pick_btn = QPushButton()
+        self.pick_btn.setCheckable(True)
+        self.pick_btn.toggled.connect(self.toggle_pick)
         center_l.addWidget(self.map_widget, 1)
+        self.track_label = QLabel()
+        self.track_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.track_label.setWordWrap(True)
+        self.track_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        center_l.addWidget(self.track_label)
+        center_l.addWidget(self.pick_btn)
         self.progress = QProgressBar(); self.progress.setVisible(False)
         center_l.addWidget(self.progress)
         splitter.addWidget(center)
@@ -296,10 +357,28 @@ class MainWindow(QMainWindow):
         details_header.addWidget(self.viewer_btn)
         right_l.addLayout(details_header)
         self.preview = ClickableLabel(tr("details.preview_empty")); self.preview.setObjectName("photoPreview")
-        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter); self.preview.setMinimumHeight(235)
+        self.preview.resized.connect(self._update_preview)
+        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter); self.preview.setMinimumHeight(125); self.preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
         self.preview.setToolTip(tr("details.preview_tooltip"))
         self.preview.double_clicked.connect(self.open_photo_viewer)
-        right_l.addWidget(self.preview)
+        right_l.addWidget(self.preview, 3)
+        edit_row = QHBoxLayout()
+        self.star = QPushButton()
+        self.star.clicked.connect(self.toggle_favorite)
+        self.edit_btn = QPushButton()
+        self.edit_btn.clicked.connect(lambda: self.edit_photo())
+        self.cover_btn = QPushButton("▣")
+        self.cover_btn.setObjectName("coverAction")
+        self.cover_btn.setFixedWidth(38)
+        self.cover_btn.clicked.connect(self.set_cover)
+        for control in (self.star, self.edit_btn, self.cover_btn):
+            edit_row.addWidget(control)
+        right_l.addLayout(edit_row)
+        self.tag_label = QLabel()
+        self.tag_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.tag_label.setMaximumHeight(40)
+        self.tag_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        right_l.addWidget(self.tag_label)
 
         details_scroll = QScrollArea(); details_scroll.setWidgetResizable(True)
         details_scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -324,16 +403,22 @@ class MainWindow(QMainWindow):
             self.detail_captions[key] = (k, caption_key)
         grid.setRowStretch(len(labels), 1)
         details_scroll.setWidget(details_holder)
-        right_l.addWidget(details_scroll, 1)
+        right_l.addWidget(details_scroll, 3)
         splitter.addWidget(right)
         splitter.setStretchFactor(0, 0); splitter.setStretchFactor(1, 1); splitter.setStretchFactor(2, 0)
         splitter.setSizes([330, 890, 350])
         outer.addWidget(splitter, 1)
 
+        self.timeline_toggle = QPushButton()
+        self.timeline_toggle.setObjectName("timelineTab")
+        self.timeline_toggle.setCheckable(True)
+        self.timeline_toggle.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.timeline_toggle.toggled.connect(self._set_timeline_expanded)
+        outer.addWidget(self.timeline_toggle, 0, Qt.AlignmentFlag.AlignHCenter)
+
         timeline_panel = QFrame(); timeline_panel.setObjectName("panel")
         tl = QVBoxLayout(timeline_panel); tl.setContentsMargins(10, 7, 10, 7); tl.setSpacing(3)
         top = QHBoxLayout()
-        self.timeline_title = QLabel(tr("timeline.title")); self.timeline_title.setObjectName("sectionTitle")
         self.timeline_zoom_out_btn = QPushButton("−"); self.timeline_zoom_out_btn.setProperty("compact", True)
         self.timeline_zoom_out_btn.setToolTip(tr("timeline.zoom_out"))
         self.timeline_reset_btn = QPushButton("Fit")
@@ -354,7 +439,8 @@ class MainWindow(QMainWindow):
         self._populate_play_speeds()
         self.play_speed.currentIndexChanged.connect(self._update_playback_speed)
         self.timeline_label = QLabel(tr("timeline.select_folder")); self.timeline_label.setObjectName("subtle")
-        top.addWidget(self.timeline_title); top.addStretch(1); top.addWidget(self.timeline_label)
+        top.addWidget(self.timeline_label)
+        top.addStretch(1)
         top.addWidget(self.timeline_zoom_out_btn); top.addWidget(self.timeline_reset_btn); top.addWidget(self.timeline_zoom_in_btn)
         top.addWidget(self.prev_btn); top.addWidget(self.play_btn); top.addWidget(self.next_btn); top.addWidget(self.play_speed)
         tl.addLayout(top)
@@ -363,10 +449,14 @@ class MainWindow(QMainWindow):
         self.timeline_reset_btn.clicked.connect(self.timeline.reset_view)
         self.timeline_zoom_in_btn.clicked.connect(self.timeline.zoom_in)
         tl.addWidget(self.timeline)
+        self.timeline_panel = timeline_panel
+        self.timeline_panel.hide()
+        self._translate_timeline_toggle()
         outer.addWidget(timeline_panel)
 
         self.setCentralWidget(root)
         self._set_photo_controls_enabled(False)
+        self.splitter.splitterMoved.connect(self.queue_thumbnails)
 
     @staticmethod
     def _compact_combo(combo: QComboBox, minimum_characters: int):
@@ -387,25 +477,40 @@ class MainWindow(QMainWindow):
         if not self._save_active_trip():
             return
         self._active_trip = None
+        self.edits = PhotoEdits([], None)
+        self.cover = self.track = None
+        self.favorite_filter.setChecked(False)
+        self.timeline_toggle.setChecked(False)
         self._pending_trip = trip
         self._current_folder = folder.resolve()
-        self._update_trip_title()
         if self._photo_viewer is not None:
             self._photo_viewer.close()
         self.play_timer.stop(); self._set_playback_icon(False)
-        self.filter_timer.stop()
         self.settings.setValue("last_folder", str(folder))
-        self.path_edit.setText(str(folder))
-        self.photos.clear(); self.visible_indices.clear(); self.stages.clear(); self.photo_list.clear()
+        self.photos = []
+        self.visible_indices = []
+        self.stages = []
+        self.photo_list.clear()
+        self._refresh_track()
+        self._gallery_window.clear()
+        self._queued.clear()
         self._thumbnail_generation += 1
         self._items_by_index.clear()
+        self.no_results.hide()
         self._reset_filters()
         self.search_edit.clear()
+        self.filter_timer.stop()
+        self._map_dirty = False
         self.map_widget.set_photos([], [])
+        self.route_check.setChecked(True)
+        self.switch_view("map")
+        self._update_trip_title()
         self.timeline.set_photos([], [])
         self._clear_details()
+        self.trip_summary.setText(tr("trip.none"))
         self._set_counter_status("counter.scanning")
         self.progress.setVisible(True); self.progress.setRange(0, 0)
+        self.navigation["home"].setEnabled(False)
         self.open_btn.setEnabled(False)
         self.trips_btn.setEnabled(False)
         self.cancel_btn.setEnabled(True); self.cancel_btn.setVisible(True)
@@ -422,7 +527,7 @@ class MainWindow(QMainWindow):
         worker.finished.connect(thread.quit, Qt.ConnectionType.DirectConnection)
         worker.failed.connect(thread.quit, Qt.ConnectionType.DirectConnection)
         worker.cancelled.connect(thread.quit, Qt.ConnectionType.DirectConnection)
-        worker.finished.connect(worker.deleteLater); worker.failed.connect(worker.deleteLater); worker.cancelled.connect(worker.deleteLater)
+        thread.finished.connect(worker.deleteLater)
         thread.finished.connect(self._on_thread_finished)
         thread.finished.connect(thread.deleteLater)
         self._thread = thread; self._worker = worker
@@ -441,6 +546,7 @@ class MainWindow(QMainWindow):
             self._set_counter_status("counter.cancelling")
             self._worker.request_cancel()
 
+    @Slot(int, int, object, bool)
     def on_scan_progress(self, current: int, total: int, _photo: PhotoInfo, from_cache: bool):
         if self.progress.maximum() != total:
             self.progress.setRange(0, max(total, 1))
@@ -452,12 +558,21 @@ class MainWindow(QMainWindow):
             source_key="counter.cache" if from_cache else "counter.exif",
         )
 
+    @Slot(list, int, int)
     def on_scan_finished(self, photos: list[PhotoInfo], cached_count: int, analyzed_count: int):
-        self.photos = photos
+        state = self._pending_trip.state if self._pending_trip else {}
+        self.cover = state.get("cover")
+        self.track = Track.restore(state["track"]) if state.get("track") else None
+        self.edits = PhotoEdits(photos, self._current_folder, state.get("edits"))
+        self.photos = photos = [self.edits.photo(i) for i in range(len(photos))]
         self.stages = build_stages(photos)
+        self._refresh_track()
+        self._update_trip_title()
         self._finish_scan_ui()
         self._set_photo_controls_enabled(bool(photos))
-        self._populate_day_filter(); self._populate_stage_filter(); self.apply_filter()
+        self.no_results.setVisible(not photos)
+        self._populate_day_filter()
+        self._populate_stage_filter()
         gps_count = sum(p.has_gps for p in photos)
         warning_count = sum(p.metadata_error is not None for p in photos)
         days = len({p.taken_at.date() for p in photos if p.taken_at})
@@ -465,14 +580,16 @@ class MainWindow(QMainWindow):
             len(photos), gps_count, cached_count, analyzed_count, warning_count
         )
         self._set_trip_summary(days, len(self.stages))
-        if self.photo_list.count():
-            self.photo_list.setCurrentRow(0)
         if self._pending_trip is not None:
             self._active_trip = self._pending_trip
             self._pending_trip = None
             self._restore_trip_state(self._active_trip.state)
             self._update_trip_title()
+        else:
+            self.apply_filter()
+        self.switch_view("map")
 
+    @Slot(str)
     def on_scan_failed(self, message: str):
         self._pending_trip = None
         self._finish_scan_ui()
@@ -480,6 +597,7 @@ class MainWindow(QMainWindow):
         self._set_counter_status("counter.error")
         QMessageBox.critical(self, tr("dialog.error"), message)
 
+    @Slot()
     def on_scan_cancelled(self):
         self._pending_trip = None
         self._finish_scan_ui()
@@ -491,19 +609,30 @@ class MainWindow(QMainWindow):
         self.cancel_btn.setVisible(False)
         self.cancel_btn.setEnabled(True)
         self.progress.setVisible(False)
-        self._worker = None
 
+    @Slot()
     def _on_thread_finished(self):
+        # The result can arrive while run() is still cleaning up on the worker thread.
+        self._thread.wait()
+        self._worker = None
         self._thread = None
+        self.navigation["home"].setEnabled(True)
         self.open_btn.setEnabled(True)
         self.trips_btn.setEnabled(True)
 
     def _set_photo_controls_enabled(self, enabled: bool):
+        self.navigation["map"].setEnabled(enabled or self._current_folder is not None)
+        self.track_btn.setEnabled(enabled)
+        self.favorite_filter.setEnabled(enabled)
+        self.reset_btn.setEnabled(enabled)
+        self.export_menu.setEnabled(enabled)
+        for key in ("album", "stats"):
+            self.navigation[key].setEnabled(enabled)
         controls = (
             self.search_edit, self.day_filter, self.stage_filter, self.gps_filter,
-            self.route_check, self.heat_check, self.export_geojson_btn,
+            self.route_check, self.export_geojson_btn,
             self.export_gpx_btn, self.viewer_btn, self.map_home_btn,
-            self.timeline_zoom_out_btn,
+            self.timeline_toggle, self.timeline_zoom_out_btn,
             self.timeline_reset_btn, self.timeline_zoom_in_btn, self.prev_btn,
             self.play_btn, self.next_btn, self.play_speed,
         )
@@ -604,6 +733,7 @@ class MainWindow(QMainWindow):
         selected_gps = self.gps_filter.currentData()
 
         self.update_toast.retranslate()
+        self.basemap_button.retranslate()
 
         self.open_btn.setText(tr("toolbar.open_folder"))
         self.trips_btn.setText(tr("trips.menu"))
@@ -611,19 +741,16 @@ class MainWindow(QMainWindow):
         self.saved_trips_action.setText(tr("trips.title"))
         self.export_album_btn.setText(tr("album.button"))
         self.cancel_btn.setText(tr("toolbar.cancel"))
-        self.path_edit.setPlaceholderText(tr("toolbar.folder_placeholder"))
         self.search_edit.setPlaceholderText(tr("toolbar.search_placeholder"))
         self.language_combo.setToolTip(tr("toolbar.language"))
-        self.filters_caption.setText(tr("filters.label"))
         self.route_check.setText(tr("filters.route"))
-        self.heat_check.setText(tr("filters.heatmap"))
         self.gallery_title.setText(tr("gallery.title"))
-        self.map_title.setText(tr("map.title"))
+        self.map_title.setText(tr("v2.map"))
         self.map_home_btn.setToolTip(tr("map.full_extent"))
         self.details_title.setText(tr("details.title"))
         self.viewer_btn.setToolTip(tr("details.open_viewer"))
         self.preview.setToolTip(tr("details.preview_tooltip"))
-        self.timeline_title.setText(tr("timeline.title"))
+        self._translate_timeline_toggle()
         self.timeline_zoom_out_btn.setToolTip(tr("timeline.zoom_out"))
         self.timeline_reset_btn.setToolTip(tr("timeline.fit"))
         self.timeline_zoom_in_btn.setToolTip(tr("timeline.zoom_in"))
@@ -641,6 +768,8 @@ class MainWindow(QMainWindow):
             combo.setCurrentIndex(max(0, index))
         self._populate_play_speeds()
         self._refresh_counter()
+        self._translate_views()
+        self.switch_view(self.view)
 
         if self.photos:
             days = len({p.taken_at.date() for p in self.photos if p.taken_at})
@@ -666,22 +795,21 @@ class MainWindow(QMainWindow):
             self.stage_filter.addItem(stage.label, stage.number)
         self.stage_filter.blockSignals(False)
 
-    def apply_filter(self):
+    def apply_filter(self, *, preferred_index=None):
         if not self.photos:
             self.visible_indices = []
             self.photo_list.clear()
             self._items_by_index.clear()
+            self._gallery_window.clear()
+            self._thumbnail_generation += 1
             self.map_widget.set_photos([], [])
             self.timeline.set_photos([], [])
             self._clear_details()
             return
 
-        current_item = self.photo_list.currentItem()
-        selected_index = (
-            current_item.data(Qt.ItemDataRole.UserRole) if current_item else None
-        )
+        selected_index = self.current_index() if preferred_index is None else preferred_index
 
-        query = self.search_edit.text().strip().lower()
+        query = self.search_edit.text().strip().casefold()
         day_raw = self.day_filter.currentData()
         selected_day = date.fromisoformat(day_raw) if day_raw else None
         stage_number = self.stage_filter.currentData()
@@ -693,7 +821,7 @@ class MainWindow(QMainWindow):
 
         self.visible_indices = []
         for i, photo in enumerate(self.photos):
-            if query and query not in photo.filename.lower():
+            if not self.edits.search(i, query, self.favorite_filter.isChecked()):
                 continue
             if selected_day and (not photo.taken_at or photo.taken_at.date() != selected_day):
                 continue
@@ -704,13 +832,18 @@ class MainWindow(QMainWindow):
             self.visible_indices.append(i)
 
         self.populate_list()
-        self.map_widget.set_photos(self.photos, self.visible_indices)
+        self.no_results.setVisible(not self.visible_indices)
+        if self.view == "stats":
+            self.refresh_stats()
+        elif self.view == "album":
+            self.refresh_album()
+        self._map_dirty = True
+        if self.view == "map":
+            self.sync_map()
         self.map_home_btn.setEnabled(
-            any(self.photos[index].has_gps for index in self.visible_indices)
+            bool(self.track) or any(self.photos[index].has_gps for index in self.visible_indices)
         )
         self.timeline.set_photos(self.photos, self.visible_indices)
-        self._toggle_heatmap(self.heat_check.isChecked())
-        self._toggle_route(self.route_check.isChecked())
         self.timeline_label.setText(
             trn("timeline.filtered_count", len(self.visible_indices))
         )
@@ -724,9 +857,16 @@ class MainWindow(QMainWindow):
         else:
             self._clear_details()
 
+    def sync_map(self):
+        if self._map_dirty:
+            self.map_widget.set_photos(self.photos, self.visible_indices)
+            self._toggle_route(self.route_check.isChecked())
+            self._map_dirty = False
+
     def populate_list(self):
+        self._gallery_window.clear()
+        self._queued.clear()
         self._thumbnail_generation += 1
-        generation = self._thumbnail_generation
         self.photo_list.clear()
         self._items_by_index.clear()
         for original_index in self.visible_indices:
@@ -738,33 +878,62 @@ class MainWindow(QMainWindow):
             item_text = f"{photo.filename}{gps_text}\n{date_text}"
             if time_text:
                 item_text += f"\n{time_text}"
+            if self.edits.keys and self.edits.get(original_index).get("favorite"):
+                item_text = "★ " + item_text
             item = QListWidgetItem(item_text)
             item.setData(Qt.ItemDataRole.UserRole, original_index)
             item.setTextAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
             item.setToolTip(f"{photo.filename}\n{full_date_text}")
             self.photo_list.addItem(item)
             self._items_by_index[original_index] = item
-            worker = ThumbnailWorker(generation, original_index, photo.path)
+        self.queue_thumbnails()
+
+    def queue_thumbnails(self, *_):
+        if hasattr(self, "thumbnail_timer") and not self.thumbnail_timer.isActive():
+            self.thumbnail_timer.start(12)
+
+    def _visible_thumbnails(self):
+        view = self.photo_list
+        if not view.isVisible() or not view.count():
+            return
+        # Determine visible rows from actual cell geometry, including partially
+        # visible cells and Qt's platform-specific spacing at any DPI.
+        rows = range(view.count())
+        height = view.viewport().height()
+        first = bisect_left(rows, -height, key=lambda r: view.visualItemRect(view.item(r)).bottom())
+        last = bisect_left(rows, 2 * height, key=lambda r: view.visualItemRect(view.item(r)).top())
+        top = bisect_left(rows, 0, key=lambda r: view.visualItemRect(view.item(r)).bottom())
+        bottom = bisect_left(rows, height, key=lambda r: view.visualItemRect(view.item(r)).top())
+        indices = self.visible_indices
+        wanted = set(indices[first:last])
+        for index in self._gallery_window - wanted:
+            self._items_by_index[index].setIcon(QIcon())
+            self._queued.discard(index)
+        self._gallery_window = wanted
+        # Queue at most one job per thread, starting with the visible cells.
+        for i in indices[top:bottom] + indices[bottom:last] + indices[first:top]:
+            if i in self._queued or (self._thumbnail_generation, i) in self._running_thumbs:
+                continue
+            if len(self._running_thumbs) >= self._thumbnail_pool.maxThreadCount():
+                break
+            self._running_thumbs.add((self._thumbnail_generation, i))
+            worker = ThumbnailWorker(self._thumbnail_generation, i, self.photos[i].path)
             worker.signals.finished.connect(self._thumbnail_ready)
             self._thumbnail_pool.start(worker)
 
-    def _thumbnail_ready(self, generation: int, original_index: int, thumbnail_path: str):
-        if generation != self._thumbnail_generation or not thumbnail_path:
-            return
-        item = self._items_by_index.get(original_index)
-        if item is None:
-            return
-        pixmap = QPixmap(thumbnail_path)
-        if not pixmap.isNull():
-            thumbnail_size = self.photo_list.iconSize()
-            scaled = pixmap.scaled(
-                thumbnail_size,
-                Qt.AspectRatioMode.KeepAspectRatioByExpanding,
-                Qt.TransformationMode.SmoothTransformation,
-            )
-            x = max(0, (scaled.width() - thumbnail_size.width()) // 2)
-            y = max(0, (scaled.height() - thumbnail_size.height()) // 2)
-            item.setIcon(QIcon(scaled.copy(x, y, thumbnail_size.width(), thumbnail_size.height())))
+    @Slot(int, int, object)
+    def _thumbnail_ready(self, generation, index, image):
+        self._running_thumbs.discard((generation, index))
+        if generation == self._thumbnail_generation and index in self._gallery_window:
+            self._queued.add(index)
+            if not image.isNull():
+                pixmap = QPixmap.fromImage(image)
+                self._items_by_index[index].setIcon(QIcon(pixmap))
+                if self.current_index() == index and self._preview_source.isNull():
+                    self._preview_source = pixmap
+                    self._update_preview()
+        if not self.thumbnail_timer.isActive():
+            self.thumbnail_timer.start(0)
 
     def on_photo_selected(self, row: int):
         if row < 0:
@@ -778,18 +947,16 @@ class MainWindow(QMainWindow):
         self._show_index(index)
 
     def select_original_index(self, original_index: int):
-        for row in range(self.photo_list.count()):
-            item = self.photo_list.item(row)
-            if item.data(Qt.ItemDataRole.UserRole) == original_index:
-                self.photo_list.setCurrentRow(row)
-                self.photo_list.scrollToItem(item)
-                return
+        item = self._items_by_index.get(original_index)
+        if item is not None:
+            self.photo_list.setCurrentItem(item)
+            self.photo_list.scrollToItem(item)
 
     def _show_index(self, index: int):
         photo = self.photos[index]
         self.show_photo(photo, index)
         self.timeline.set_selected(index)
-        if photo.has_gps and not self._suppress_map_focus:
+        if photo.has_gps and not self._suppress_map_focus and self.view == "map":
             self.map_widget.focus_photo(index)
         try:
             self._play_pos = self.visible_indices.index(index)
@@ -799,19 +966,46 @@ class MainWindow(QMainWindow):
     def _stage_for_index(self, index: int) -> TripStage | None:
         return next((s for s in self.stages if index in s.indices), None)
 
+    def _start_preview(self):
+        self._preview_generation += 1
+        self._preview_pool.clear()
+        self._preview_timer.stop()
+        item = self.photo_list.currentItem()
+        self._preview_source = item.icon().pixmap(360, 240) if item else QPixmap()
+        self.preview.clear()
+        self._update_preview()
+        if item and self.detail_toggle.isChecked() and self.view == "map":
+            self._preview_timer.start(55)
+
+    def _load_preview(self):
+        index = self.current_index()
+        if index is None:
+            return
+        worker = ThumbnailWorker(self._preview_generation, index, self.photos[index].path, (1600, 1600))
+        worker.signals.finished.connect(self._preview_ready)
+        self._preview_pool.start(worker)
+
+    @Slot(int, int, object)
+    def _preview_ready(self, generation, index, image):
+        if generation != self._preview_generation or self.current_index() != index:
+            return
+        if image.isNull():
+            if self._preview_source.isNull():
+                self.preview.setText(tr("details.preview_unavailable"))
+            return
+        self._preview_source = QPixmap.fromImage(image)
+        self._update_preview()
+
     def show_photo(self, photo: PhotoInfo, index: int):
-        pixmap = load_pixmap(photo.path, (900, 600))
-        if pixmap.isNull():
-            self._preview_source = QPixmap()
-            self.preview.setPixmap(QPixmap()); self.preview.setText(tr("details.preview_unavailable"))
-        else:
-            self._preview_source = pixmap
-            self._update_preview()
+        self._start_preview()
 
         dt = photo.taken_at.strftime("%d/%m/%Y %H:%M:%S") if photo.taken_at else "—"
         self.detail_values["filename"].setText(photo.filename)
         self.detail_values["datetime"].setText(dt)
-        self.detail_values["gps"].setText(tr("details.yes") if photo.has_gps else tr("details.no"))
+        self._refresh_edit_buttons()
+        source = self.edits.get(index).get("source")
+        gps = tr("v2.manual") if source == "manual" else source
+        self.detail_values["gps"].setText(gps or (tr("details.yes") if photo.has_gps else tr("details.no")))
         self.detail_values["lat"].setText(f"{photo.latitude:.6f}" if photo.latitude is not None else "—")
         self.detail_values["lon"].setText(f"{photo.longitude:.6f}" if photo.longitude is not None else "—")
         self.detail_values["alt"].setText(f"{photo.altitude:.1f} m" if photo.altitude is not None else "—")
@@ -832,6 +1026,11 @@ class MainWindow(QMainWindow):
         self.detail_values["stage"].setText(stage.label if stage else "—")
 
     def _clear_details(self):
+        self._preview_generation += 1
+        self._preview_timer.stop()
+        self._preview_pool.clear()
+        self._refresh_edit_buttons()
+        self.pick_btn.setChecked(False)
         self._preview_source = QPixmap()
         self.preview.setPixmap(QPixmap())
         self.preview.setText(tr("details.preview_empty"))
@@ -842,13 +1041,24 @@ class MainWindow(QMainWindow):
     def _update_preview(self):
         if self._preview_source.isNull():
             return
+        ratio = self.preview.devicePixelRatioF()
+        target = self.preview.contentsRect().size() * ratio
+        if target.isEmpty():
+            return
         scaled = self._preview_source.scaled(
-            self.preview.size(),
+            target.boundedTo(self._preview_source.size()),
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation,
         )
+        scaled.setDevicePixelRatio(ratio)
         self.preview.setText("")
         self.preview.setPixmap(scaled)
+
+    @Slot(int)
+    def _open_map_original(self, index):
+        if self.view == "map" and index in self._items_by_index:
+            self.select_original_index(index)
+            self.open_photo_viewer()
 
     def open_photo_viewer(self, fullscreen: bool = False):
         item = self.photo_list.currentItem()
@@ -859,8 +1069,11 @@ class MainWindow(QMainWindow):
             return
         if self._photo_viewer is not None:
             self._photo_viewer.close()
+        self._preview_timer.stop()
         viewer = PhotoViewer(self.photos, self.visible_indices, index, self)
         viewer.photo_changed.connect(self.select_original_index)
+        if self.album_view:
+            viewer.photo_changed.connect(self.album_view.follow_viewer)
         viewer.destroyed.connect(
             lambda _object=None, instance=viewer: self._photo_viewer_destroyed(instance)
         )
@@ -873,9 +1086,6 @@ class MainWindow(QMainWindow):
     def _photo_viewer_destroyed(self, viewer: PhotoViewer):
         if self._photo_viewer is viewer:
             self._photo_viewer = None
-
-    def _toggle_heatmap(self, checked: bool):
-        self.map_widget.set_heatmap_visible(checked)
 
     def _toggle_route(self, checked: bool):
         self.map_widget.set_route_visible(checked)
@@ -892,6 +1102,20 @@ class MainWindow(QMainWindow):
         self._play_pos = min(len(self.visible_indices) - 1, self._play_pos + 1)
         self.select_original_index(self.visible_indices[self._play_pos])
 
+    def _translate_timeline_toggle(self):
+        expanded = self.timeline_toggle.isChecked()
+        action = tr("timeline.collapse" if expanded else "timeline.expand")
+        self.timeline_toggle.setText(tr("timeline.title") + ("   ▾" if expanded else "   ▴"))
+        self.timeline_toggle.setToolTip(action)
+        self.timeline_toggle.setAccessibleName(action)
+
+    def _set_timeline_expanded(self, expanded: bool):
+        self._translate_timeline_toggle()
+        self.timeline_panel.setVisible(self.view == "map" and expanded)
+        if not expanded and self.play_timer.isActive():
+            self.play_timer.stop()
+            self._set_playback_icon(False)
+
     def _toggle_playback(self):
         if self.play_timer.isActive():
             self.play_timer.stop(); self._set_playback_icon(False)
@@ -907,7 +1131,7 @@ class MainWindow(QMainWindow):
             else QStyle.StandardPixmap.SP_MediaPlay
         )
         self.play_btn.setText("")
-        self.play_btn.setIcon(self.style().standardIcon(standard_icon))
+        self.play_btn.setIcon(control_icon(self, standard_icon, self.photo_list.property("dark")))
 
     def _update_playback_speed(self):
         interval = self.play_speed.currentData()
@@ -926,12 +1150,12 @@ class MainWindow(QMainWindow):
         geometry = self.settings.value("window_geometry")
         if geometry is not None:
             self.restoreGeometry(geometry)
-        splitter_state = self.settings.value("main_splitter_v2")
-        if splitter_state is not None:
-            self.splitter.restoreState(splitter_state)
+        self._map_layout = self.settings.value("main_splitter_v2")
+
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        self.queue_thumbnails()
         self._update_preview()
 
     def showEvent(self, event):
@@ -941,7 +1165,10 @@ class MainWindow(QMainWindow):
             self._startup_update_timer.start(0)
 
     def keyPressEvent(self, event: QKeyEvent):
-        if isinstance(self.focusWidget(), QLineEdit):
+        if event.key() == Qt.Key.Key_Escape and self.pick_btn.isChecked():
+            self.pick_btn.setChecked(False)
+            return
+        if self.view in ("home", "stats", "album") or isinstance(self.focusWidget(), QLineEdit):
             super().keyPressEvent(event)
             return
         if event.key() == Qt.Key.Key_Left:
@@ -966,7 +1193,10 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.settings.setValue("window_geometry", self.saveGeometry())
-        self.settings.setValue("main_splitter_v2", self.splitter.saveState())
+        if self.view == "map" and self.detail_toggle.isChecked():
+            self._map_layout = self.splitter.saveState()
+        if self._map_layout:
+            self.settings.setValue("main_splitter_v2", self._map_layout)
         if self._worker is not None:
             self._worker.request_cancel()
         if self._thread is not None and self._thread.isRunning():
@@ -974,8 +1204,15 @@ class MainWindow(QMainWindow):
             if not self._thread.wait(3000):
                 event.ignore()
                 return
+        self._preview_generation += 1
+        self._thumbnail_generation += 1
+        self._preview_timer.stop()
+        self.thumbnail_timer.stop()
+        if self.album_view:
+            self.album_view.bridge.reset()
         self._startup_update_timer.stop()
         self.update_checker.cancel()
+        self.basemap_button.reset()
         self.update_toast.dismiss()
         super().closeEvent(event)
 
@@ -991,6 +1228,11 @@ class MainWindow(QMainWindow):
     def _update_trip_title(self):
         name = f" · {self._active_trip.name}" if self._active_trip else ""
         self.setWindowTitle(f"{APP_NAME} {APP_VERSION}{name}")
+        self.trip_name.setText(self._active_trip.name if self._active_trip else
+                               self._current_folder.name if self._current_folder else "")
+        self.trip_name.setToolTip(str(self._current_folder or ""))
+        if self.view == "album":
+            self.refresh_album()
 
     def _trip_state(self) -> dict:
         item = self.photo_list.currentItem()
@@ -998,13 +1240,20 @@ class MainWindow(QMainWindow):
         if item is not None and self._current_folder is not None:
             path = self.photos[item.data(Qt.ItemDataRole.UserRole)].path.absolute()
             selected = str(path.relative_to(self._current_folder))
+        dates = [p.taken_at.date() for p in self.photos if p.taken_at]
         return {
+            "count": len(self.photos),
+            "dates": f"{min(dates):%d/%m/%Y} – {max(dates):%d/%m/%Y}" if dates else "",
+            "edits": dict(self.edits.entries),
+            "cover": self.cover,
+            "fallback_cover": self.edits.keys[0] if self.edits.keys else None,
+            "track": self.track.state() if self.track else None,
+            "favorites": self.favorite_filter.isChecked(),
             "search": self.search_edit.text(),
             "day": self.day_filter.currentData(),
             "stage": self.stage_filter.currentData(),
             "gps": self.gps_filter.currentData(),
             "route": self.route_check.isChecked(),
-            "heatmap": self.heat_check.isChecked(),
             "selected_path": selected,
             "timeline_view": self.timeline.session_view(),
             "play_interval": self.play_speed.currentData(),
@@ -1018,19 +1267,19 @@ class MainWindow(QMainWindow):
         for combo, key in ((self.day_filter, "day"), (self.stage_filter, "stage"),
                            (self.gps_filter, "gps"), (self.play_speed, "play_interval")):
             combo.blockSignals(True)
-            combo.setCurrentIndex(max(0, combo.findData(state.get(key))))
+            combo.setCurrentIndex(max(0, combo.findData(state.get(key, 2000 if key == "play_interval" else None))))
             combo.blockSignals(False)
         self._update_playback_speed()
+        self.favorite_filter.setChecked(state.get("favorites", False))
         self.route_check.setChecked(state.get("route", True))
-        self.heat_check.setChecked(state.get("heatmap", False))
-        self.apply_filter()
+        # Restore the selection as part of filtering, without a second map update
+        # or the close-up zoom reserved for an explicit photo click.
         relative_path = state.get("selected_path")
+        preferred_index = None
         if relative_path and self._current_folder:
-            selected = (self._current_folder / relative_path).resolve()
-            for index in self.visible_indices:
-                if self.photos[index].path.resolve() == selected:
-                    self.select_original_index(index)
-                    break
+            selected = self._current_folder / relative_path
+            preferred_index = next((i for i, photo in enumerate(self.photos) if photo.path == selected), None)
+        self.apply_filter(preferred_index=preferred_index)
         self.timeline.restore_session_view(state.get("timeline_view"))
 
     def _save_active_trip(self) -> bool:
@@ -1074,9 +1323,15 @@ class MainWindow(QMainWindow):
                 self._active_trip = next((trip for trip in self.trip_service.list_trips()
                                           if trip.id == self._active_trip.id), None)
                 self._update_trip_title()
-            if not accepted or dialog.selected_trip is None:
-                return
-            trip = dialog.selected_trip
+            if self.view == "home":
+                self.switch_view("home")
+            if accepted and dialog.selected_trip:
+                self.reopen(dialog.selected_trip)
+        except Exception as exc:
+            QMessageBox.critical(self, tr("dialog.error"), str(exc))
+
+    def reopen(self, trip):
+        try:
             if not trip.folder.is_dir():
                 QMessageBox.information(self, tr("trips.title"), tr("trips.missing_folder", folder=trip.folder))
                 folder = QFileDialog.getExistingDirectory(self, tr("dialog.select_folder"))
@@ -1111,7 +1366,8 @@ class MainWindow(QMainWindow):
         progress.setMinimumDuration(0)
         self._album_progress = progress
         thread = QThread(self)
-        worker = AlbumExportWorker(destination, dialog.title_edit.text().strip(), photos, get_language(), dialog.gps_check.isChecked())
+        worker = AlbumExportWorker(destination, dialog.title_edit.text().strip(), photos, get_language(),
+                                   dialog.gps_check.isChecked(), self._album_cover_row())
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
         progress.canceled.connect(self._cancel_album_export)
@@ -1121,7 +1377,7 @@ class MainWindow(QMainWindow):
         worker.cancelled.connect(self._on_album_cancelled)
         for signal in (worker.finished, worker.failed, worker.cancelled):
             signal.connect(thread.quit, Qt.ConnectionType.DirectConnection)
-            signal.connect(worker.deleteLater)
+        thread.finished.connect(worker.deleteLater)
         thread.finished.connect(self._on_album_thread_finished)
         thread.finished.connect(thread.deleteLater)
         self._album_thread = thread
@@ -1137,18 +1393,19 @@ class MainWindow(QMainWindow):
         if self._album_progress:
             self._album_progress.setLabelText(tr("album.cancelling"))
 
+    @Slot(int, int)
     def _on_album_progress(self, current: int, total: int):
         if self._album_progress:
             self._album_progress.setLabelText(tr("album.progress", current=current, total=total))
             self._album_progress.setValue(current)
 
     def _finish_album_ui(self):
-        self._album_worker = None
         if self._album_progress:
             self._album_progress.reset()
             self._album_progress.deleteLater()
             self._album_progress = None
 
+    @Slot(str)
     def _on_album_finished(self, path: str):
         self._finish_album_ui()
         if not self._close_after_export and QMessageBox.question(
@@ -1156,15 +1413,20 @@ class MainWindow(QMainWindow):
         ) == QMessageBox.StandardButton.Yes:
             QDesktopServices.openUrl(QUrl.fromLocalFile(path))
 
+    @Slot(str)
     def _on_album_failed(self, message: str):
         self._finish_album_ui()
         if not self._close_after_export:
             QMessageBox.critical(self, tr("dialog.error"), message)
 
+    @Slot()
     def _on_album_cancelled(self):
         self._finish_album_ui()
 
+    @Slot()
     def _on_album_thread_finished(self):
+        self._album_thread.wait()
+        self._album_worker = None
         self._album_thread = None
         self.export_album_btn.setEnabled(bool(self.photos) and self._worker is None)
         if self._close_after_export:

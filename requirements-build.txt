@@ -1,2 +1,4 @@
-PyInstaller>=6.15
-
+PyInstaller>=6.22.3,<7
+setuptools>=84.2.1
+cmake>=4.5.1,<5
+ninja==1.13.2 ; sys_platform == "win32"

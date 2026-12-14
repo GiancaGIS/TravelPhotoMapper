@@ -10,10 +10,11 @@ if not exist ".venv\Scripts\python.exe" (
     call .venv\Scripts\activate.bat
 )
 
-python -m pip show travel-photo-mapper >nul 2>&1
+python build_tools/check_runtime.py >nul 2>&1
 if errorlevel 1 (
     python -m pip install -e .
     if errorlevel 1 exit /b 1
+    python build_tools/check_runtime.py --repair-qt || exit /b 1
 )
 
 python -m travel_photo_mapper

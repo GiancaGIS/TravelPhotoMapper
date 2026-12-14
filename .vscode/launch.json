@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Travel Photo Mapper",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "travel_photo_mapper",
+            "cwd": "${workspaceFolder}",
+            "env": { "PYTHONPATH": "${workspaceFolder}/src" },
+            "windows": { "python": "${workspaceFolder}/.venv/Scripts/python.exe" },
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Travel Photo Mapper • Test",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "unittest",
+            "args": ["discover", "-s", "tests", "-v"],
+            "cwd": "${workspaceFolder}",
+            "env": { "PYTHONPATH": "${workspaceFolder}/src" },
+            "windows": { "python": "${workspaceFolder}/.venv/Scripts/python.exe" },
+            "console": "integratedTerminal"
+        }
+    ]
+}

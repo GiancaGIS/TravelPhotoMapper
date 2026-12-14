@@ -7,10 +7,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from xml.etree import ElementTree
 
+from PIL import Image
+
 from travel_photo_mapper.app_info import APP_NAME, APP_VERSION
 from travel_photo_mapper.models.photo import PhotoInfo
 from travel_photo_mapper.services.cache_service import CacheService
-from travel_photo_mapper.services.exif_reader import _dms_to_decimal, _parse_datetime
+from travel_photo_mapper.services.exif_reader import _dms_to_decimal, _parse_datetime, read_photo_metadata
 from travel_photo_mapper.services.export_service import export_geojson, export_gpx
 from travel_photo_mapper.services.trip_service import build_stages
 
@@ -32,6 +34,17 @@ def photo(
 
 
 class ExifParsingTests(unittest.TestCase):
+    def test_nested_exif_time_and_lens_are_read_for_gpx_and_statistics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "camera.jpg"
+            exif = Image.Exif()
+            exif[34665] = {36867: "2026:08:24 15:16:17", 42036: "Test lens"}
+            Image.new("RGB", (22, 22)).save(path, exif=exif)
+            info = read_photo_metadata(path)
+            self.assertEqual(info.taken_at_source, "exif")
+            self.assertEqual(info.taken_at, datetime(2026, 8, 24, 15, 16, 17))
+            self.assertEqual(info.lens_model, "Test lens")
+
     def test_parses_supported_datetime(self):
         self.assertEqual(
             _parse_datetime("2026:08:24 15:16:17"),

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
+from PySide6.QtCore import QObject, Signal, Slot
 
 from travel_photo_mapper.models.photo import PhotoInfo
 from travel_photo_mapper.services.cache_service import CacheService
@@ -18,10 +18,10 @@ SUPPORTED_EXTENSIONS = {
 
 
 class PhotoScannerWorker(QObject):
-    progress = pyqtSignal(int, int, object, bool)
-    finished = pyqtSignal(list, int, int)
-    failed = pyqtSignal(str)
-    cancelled = pyqtSignal()
+    progress = Signal(int, int, object, bool)
+    finished = Signal(list, int, int)
+    failed = Signal(str)
+    cancelled = Signal()
 
     def __init__(self, folder: Path):
         super().__init__()
@@ -31,7 +31,7 @@ class PhotoScannerWorker(QObject):
     def request_cancel(self):
         self._cancel_requested = True
 
-    @pyqtSlot()
+    @Slot()
     def run(self):
         cache = None
         try:

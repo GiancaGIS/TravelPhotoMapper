@@ -6,12 +6,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from PyQt6.QtCore import QObject, QSettings, Qt, pyqtSignal
-from PyQt6.QtNetwork import QNetworkReply
-from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QMessageBox
+from PySide6.QtCore import QObject, QSettings, Qt, Signal
+from PySide6.QtNetwork import QNetworkReply
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QMessageBox, QWidget
 
-from travel_photo_mapper.app_info import APP_VERSION
+from travel_photo_mapper.app_info import APP_AUTHOR, APP_VERSION
 from travel_photo_mapper.i18n import set_language, tr
 from travel_photo_mapper.services.update_service import (
     API_VERSION, LATEST_RELEASE_API, REQUEST_TIMEOUT_MS, UpdateChecker,
@@ -21,7 +21,17 @@ from travel_photo_mapper.ui.main_window import MainWindow
 from tests.test_usability import APP, DummyMapWidget
 
 
+# Keep the release newer than the checkout even after a version bump.
+NEWER_TAG = f"v{version_key(APP_VERSION)[0][0] + 1}.0.0"
+
+
 class VersionTests(unittest.TestCase):
+    def test_2_0_stable_release_boundary(self):
+        for tag, status in (("v1.1.0", "up_to_date"), ("v2.0.0", "up_to_date"),
+                            ("v2.0.1", "available"), ("v2.1.0-beta.1", "no_release")):
+            with self.subTest(tag=tag):
+                self.assertEqual(release_result({"tag_name": tag}, "2.0.0").status, status)
+
     def test_versions_compare_numerically_and_ignore_prefix_and_build_metadata(self):
         self.assertGreater(version_key("v1.10.0"), version_key("1.9.9"))
         self.assertGreater(version_key("2.0.0"), version_key("1.99.99"))
@@ -54,15 +64,15 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(release_result({"tag_name": "latest"}).status, "unsupported_tag")
 
     def test_response_cannot_override_the_release_destination(self):
-        result = release_result({"tag_name": "v2.0.0+build.1", "html_url": "https://untrusted.example/",
+        result = release_result({"tag_name": "v2.1.0+build.1", "html_url": "https://untrusted.example/",
                                  "body": "Release notes"})
         self.assertEqual(result.release_url,
-                         "https://github.com/GiancaGIS/TravelPhotoMapper/releases/tag/v2.0.0%2Bbuild.1")
+                         "https://github.com/GiancaGIS/TravelPhotoMapper/releases/tag/v2.1.0%2Bbuild.1")
         self.assertEqual(result.notes, "Release notes")
 
 
 class FakeReply(QObject):
-    finished = pyqtSignal()
+    finished = Signal()
 
     def __init__(self, payload=None, *, status=200, headers=None, error=QNetworkReply.NetworkError.NoError):
         super().__init__()
@@ -104,7 +114,7 @@ class FakeManager:
 
 class UpdateCheckerTests(unittest.TestCase):
     def test_request_uses_official_endpoint_headers_timeout_and_no_authentication(self):
-        reply = FakeReply({"tag_name": "v2.0.0"})
+        reply = FakeReply({"tag_name": NEWER_TAG})
         manager = FakeManager(reply)
         checker = UpdateChecker(manager=manager)
         results = []
@@ -115,17 +125,17 @@ class UpdateCheckerTests(unittest.TestCase):
         self.assertEqual(len(manager.requests), 1)
         request = manager.requests[0]
         self.assertEqual(request.url().toString(), LATEST_RELEASE_API)
-        self.assertEqual(bytes(request.rawHeader(b"Accept")), b"application/vnd.github+json")
-        self.assertEqual(bytes(request.rawHeader(b"X-GitHub-Api-Version")), API_VERSION.encode())
-        self.assertIn(APP_VERSION.encode(), bytes(request.rawHeader(b"User-Agent")))
-        self.assertFalse(request.hasRawHeader(b"Authorization"))
+        self.assertEqual(bytes(request.rawHeader("Accept")), b"application/vnd.github+json")
+        self.assertEqual(bytes(request.rawHeader("X-GitHub-Api-Version")), API_VERSION.encode())
+        self.assertIn(APP_VERSION.encode(), bytes(request.rawHeader("User-Agent")))
+        self.assertFalse(request.hasRawHeader("Authorization"))
         self.assertEqual(request.transferTimeout(), REQUEST_TIMEOUT_MS)
         reply.finished.emit()
         self.assertFalse(checker.busy)
         self.assertEqual(results[0].status, "available")
 
     def test_conditional_requests_reuse_release_on_not_modified(self):
-        first = FakeReply({"tag_name": "v2.0.0"}, headers={"ETag": '"release-1"'})
+        first = FakeReply({"tag_name": NEWER_TAG}, headers={"ETag": '"release-1"'})
         unchanged = FakeReply(status=304)
         manager = FakeManager(first, unchanged)
         checker = UpdateChecker(manager=manager)
@@ -134,7 +144,7 @@ class UpdateCheckerTests(unittest.TestCase):
         checker.check()
         first.finished.emit()
         checker.check()
-        self.assertEqual(bytes(manager.requests[1].rawHeader(b"If-None-Match")), b'"release-1"')
+        self.assertEqual(bytes(manager.requests[1].rawHeader("If-None-Match")), b'"release-1"')
         unchanged.finished.emit()
         self.assertEqual(results[0], results[1])
 
@@ -193,7 +203,7 @@ class UpdateUiTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.settings = QSettings(str(Path(self.temporary.name) / "settings.ini"), QSettings.Format.IniFormat)
         self.settings.setValue("language", "en")
-        self.reply = FakeReply({"tag_name": "v2.0.0", "body": "<b>Release notes</b>"})
+        self.reply = FakeReply({"tag_name": NEWER_TAG, "body": "<b>Release notes</b>"})
         self.manager = FakeManager(self.reply)
         self.patches = [
             patch("travel_photo_mapper.ui.main_window.MapWidget", DummyMapWidget),
@@ -221,6 +231,11 @@ class UpdateUiTests(unittest.TestCase):
             QTest.qWait(10)
         self.assertEqual(len(self.manager.requests), 1)
 
+    def test_application_metadata_is_visible_in_the_header(self):
+        self.assertIn(APP_VERSION, self.window.windowTitle())
+        self.assertIn(APP_VERSION, self.window.brand_title.toolTip())
+        self.assertIn(APP_AUTHOR, self.window.brand_title.toolTip())
+
     def test_startup_checks_once_without_help_menu_or_manual_action(self):
         self.assertEqual(self.manager.requests, [])
         self.assertIsNone(self.window.menuWidget())
@@ -245,7 +260,7 @@ class UpdateUiTests(unittest.TestCase):
         toast = self.window.update_toast
         self.assertTrue(toast.isVisible())
         self.assertEqual(toast.message_label.textFormat(), Qt.TextFormat.PlainText)
-        self.assertIn("v2.0.0", toast.message_label.text())
+        self.assertIn(NEWER_TAG, toast.message_label.text())
         self.assertEqual(self.window.focusWidget(), before)
 
     def test_release_opens_only_after_the_release_button_is_clicked(self):
@@ -255,8 +270,30 @@ class UpdateUiTests(unittest.TestCase):
             open_url.assert_not_called()
             self.window.update_toast.open_button.click()
         self.assertEqual(open_url.call_args.args[0].toString(),
-                         "https://github.com/GiancaGIS/TravelPhotoMapper/releases/tag/v2.0.0")
+                         f"https://github.com/GiancaGIS/TravelPhotoMapper/releases/tag/{NEWER_TAG}")
         self.assertTrue(self.window.update_toast.isHidden())
+
+    def test_toast_follows_theme_and_stays_above_new_album(self):
+        self.start_window()
+        self.reply.finished.emit()
+        toast = self.window.update_toast
+        self.assertFalse(toast.isWindow())
+        self.assertIn(APP_VERSION, toast.message_label.text())
+        for theme in ("dark", "light"):
+            self.window.theme.setCurrentIndex(self.window.theme.findData(theme))
+            APP.processEvents()
+            self.assertEqual(toast.icon.property("dark"), theme == "dark")
+            self.assertTrue(toast.isVisible())
+        with patch("travel_photo_mapper.ui.journey_actions.AlbumView") as album:
+            page = QWidget(self.window.centralWidget())
+            page.display = album.display
+            page.bridge = album.bridge
+            album.return_value = page
+            self.window.switch_view("album")
+            APP.processEvents()
+            root = self.window.centralWidget()
+            target = root.childAt(toast.open_button.mapTo(root, toast.open_button.rect().center()))
+            self.assertIs(target, toast.open_button)
 
     def test_window_close_aborts_pending_check(self):
         self.start_window()
@@ -285,7 +322,7 @@ class UpdateUiTests(unittest.TestCase):
         self.reply.finished.emit()
         self.window.update_toast.close_button.click()
         self.assertTrue(self.window.update_toast.isHidden())
-        next_reply = FakeReply({"tag_name": "v2.0.0"})
+        next_reply = FakeReply({"tag_name": NEWER_TAG})
         self.manager.replies.append(next_reply)
         second_window = MainWindow()
         second_window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
@@ -324,4 +361,4 @@ class UpdateUiTests(unittest.TestCase):
         self.window._retranslate_ui()
         self.assertEqual(toast.title_label.text(), "Nuova versione disponibile")
         self.assertEqual(toast.open_button.text(), tr("updates.open_release"))
-        self.assertIn("È disponibile la versione v2.0.0", toast.message_label.text())
+        self.assertEqual(toast.message_label.text(), f"In uso {APP_VERSION}   →   {NEWER_TAG}")

@@ -2,16 +2,16 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from PyQt6.QtCore import QPoint, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QFontMetrics, QPainter, QPen
-from PyQt6.QtWidgets import QToolTip, QWidget
+from PySide6.QtCore import QPoint, QRectF, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QFontMetrics, QPainter, QPen
+from PySide6.QtWidgets import QToolTip, QWidget
 
 from travel_photo_mapper.i18n import tr
 from travel_photo_mapper.models.photo import PhotoInfo
 
 
 class TimelineWidget(QWidget):
-    photo_selected = pyqtSignal(int)
+    photo_selected = Signal(int)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -109,7 +109,7 @@ class TimelineWidget(QWidget):
         self._points = []
 
         if not self.indices:
-            painter.setPen(QColor("#687078"))
+            painter.setPen(QColor("#daeeee" if self.property("dark") else "#687078"))
             painter.drawText(
                 outer, Qt.AlignmentFlag.AlignCenter, tr("timeline.empty")
             )
@@ -149,7 +149,7 @@ class TimelineWidget(QWidget):
     def _draw_detail(self, painter: QPainter):
         rect = self._detail_rect
         painter.setPen(QPen(QColor("#d6dbe1"), 1))
-        painter.setBrush(QColor("#ffffff"))
+        painter.setBrush(QColor("#203539" if self.property("dark") else "#ffffff"))
         painter.drawRect(rect)
 
         view_start_dt = datetime.fromtimestamp(self._view_start)
@@ -161,11 +161,11 @@ class TimelineWidget(QWidget):
             left = self._x_for(max(day.timestamp(), self._view_start), self._view_start, self._view_end, rect)
             right = self._x_for(min(next_day.timestamp(), self._view_end), self._view_start, self._view_end, rect)
             if day_number % 2:
-                painter.fillRect(QRectF(left, rect.top(), right - left, rect.height()), QColor("#f5f7f9"))
+                painter.fillRect(QRectF(left, rect.top(), right - left, rect.height()), QColor("#254046" if self.property("dark") else "#f5f7f9"))
             if day.timestamp() >= self._view_start:
                 painter.setPen(QPen(QColor("#b8c0c8"), 1))
                 painter.drawLine(int(left), int(rect.top()), int(left), int(rect.bottom()))
-                painter.setPen(QColor("#59636e"))
+                painter.setPen(QColor("#daeeee" if self.property("dark") else "#59636e"))
                 painter.drawText(
                     QRectF(left + 4, rect.top() + 2, 90, 16),
                     Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
@@ -199,11 +199,11 @@ class TimelineWidget(QWidget):
                 "unknown": QColor("#7b8793"),
             }
             color = colors.get(representative.taken_at_source, colors["unknown"])
-            painter.setPen(QPen(QColor("#ffffff"), 1))
+            painter.setPen(QPen(QColor("#203539" if self.property("dark") else "#ffffff"), 1))
             painter.setBrush(QBrush(color))
             painter.drawEllipse(QRectF(x - 4, baseline - height - 4, 8, 8))
             if count > 1:
-                painter.setPen(QColor("#3f4851"))
+                painter.setPen(QColor("#daeeee" if self.property("dark") else "#3f4851"))
                 painter.drawText(
                     QRectF(x + 5, baseline - height - 9, 34, 16),
                     Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
@@ -219,7 +219,7 @@ class TimelineWidget(QWidget):
                 painter.setBrush(QColor("#f0ad00"))
                 painter.drawEllipse(QRectF(x - 6, rect.top() + 13, 12, 12))
 
-        painter.setPen(QColor("#4f5963"))
+        painter.setPen(QColor("#daeeee" if self.property("dark") else "#4f5963"))
         fm = QFontMetrics(painter.font())
         left_text = view_start_dt.strftime("%d/%m/%Y %H:%M")
         right_text = view_end_dt.strftime("%d/%m/%Y %H:%M")

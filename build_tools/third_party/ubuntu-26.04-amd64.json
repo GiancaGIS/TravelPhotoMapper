@@ -1,0 +1,985 @@
+{
+  "alsa-lib": {
+    "files": {
+      "alsa-lib_1.2.15.3-1ubuntu1.2.debian.tar.xz": "b983041e1a29947c32b215731ec3f47da59c8168a247fd7a1fa69f79740ade54",
+      "alsa-lib_1.2.15.3-1ubuntu1.2.dsc": "7dabaeaa510ebd537bb363d67963d38eb6c642e0507eb7514203f537c036194f",
+      "alsa-lib_1.2.15.3.orig.tar.bz2": "7b079d614d582cade7ab8db2364e65271d0877a37df8757ac4ac0c8970be861e",
+      "alsa-lib_1.2.15.3.orig.tar.bz2.asc": "742748632601a85e3a6d4b68b07a04354d93e868aeedae5ec71fc6f17d1bc6fe"
+    },
+    "libraries": {
+      "libasound.so.2": "a89689869540e9c951c249239a4741f9cba71d3d1c2aa21612b19f57a226bfbd"
+    },
+    "path": "pool/main/a/alsa-lib",
+    "version": "1.2.15.3-1ubuntu1.2"
+  },
+  "at-spi2-core": {
+    "files": {
+      "at-spi2-core_2.60.0-1.debian.tar.xz": "803aa178fd3cede45a4ddc671680ac335f31d316809f2372400d76c07512ac9f",
+      "at-spi2-core_2.60.0-1.dsc": "8f6143114ad6ac2a665470977a9f66704508687491b964bc9e6b278d5eaad1f1",
+      "at-spi2-core_2.60.0.orig.tar.xz": "80e50c1a97d8fd660a3fadb02ca35876df881c266d3d6108fc5b4c113614cb99"
+    },
+    "libraries": {
+      "libatk-1.0.so.0": "9f66c811bf9c0c5907df0bdebfd47afe84fb10ef2ee09607e68e69e17ca1ef6f",
+      "libatk-bridge-2.0.so.0": "b0d8ea794840d95b9d04a439201b84a804263f8a575a5a0845ba520ed3c2743b",
+      "libatspi.so.0": "af7f57ce45eb98b59e0ae77dd3c22ee497785df2bba0ab7b82d6735d068f6876"
+    },
+    "path": "pool/main/a/at-spi2-core",
+    "version": "2.60.0-1"
+  },
+  "avahi": {
+    "files": {
+      "avahi_0.8-18ubuntu1.1.debian.tar.xz": "63d189bc1a528eb94f9d20e6dbd041e85b58fe441bfee1be6a4a4ae6732e3631",
+      "avahi_0.8-18ubuntu1.1.dsc": "8f681902a18f270adf18195c429a3d1d5fc6efbec27831cabb380321a8eb8d56",
+      "avahi_0.8.orig.tar.gz": "060309d7a333d38d951bc27598c677af1796934dbd98e1024e7ad8de798fedda"
+    },
+    "libraries": {
+      "libavahi-client.so.3": "49c276fa0e15902161631801b96fef57e4df1c04146334982ff4ea06c6fbab9a",
+      "libavahi-common.so.3": "e1df7e7649ed71cb401f626aeb892ed363951074138edc12598548c7edb9aeaf"
+    },
+    "path": "pool/main/a/avahi",
+    "version": "0.8-18ubuntu1.1"
+  },
+  "brotli": {
+    "files": {
+      "brotli_1.2.0-3ubuntu0.1.debian.tar.xz": "edb8f6f3f4096da03dcfb71d73ebc4f1a7afffae65b400249270b83c50ce6912",
+      "brotli_1.2.0-3ubuntu0.1.dsc": "52a4d2fc9f0e42cafa9560ea1d387163f5e01d2bd5e03be1d5bb4fe525ded5ce",
+      "brotli_1.2.0.orig.tar.gz": "eb5f7dadf215d0670665fd81566e1fe2dfdc154d983f09142de7299df4c182e6"
+    },
+    "libraries": {
+      "libbrotlicommon.so.1": "7f3acc17bffda6f12f7b022e9386514cfd83e77de67e71218bcbf19ec3577a99",
+      "libbrotlidec.so.1": "470ed7f6b9053163b65b83efebc53bb98ca0d7a5a30ead2b545a4e5574da9c91"
+    },
+    "path": "pool/main/b/brotli",
+    "version": "1.2.0-3ubuntu0.1"
+  },
+  "bzip2": {
+    "files": {
+      "bzip2_1.0.8-6ubuntu0.1.debian.tar.bz2": "8d19f16fb4ab1d9b8214729a5a91c4cef8d08579449e80cc1d3a3d9cc78e24d8",
+      "bzip2_1.0.8-6ubuntu0.1.dsc": "d894b5cb07c6d0fa559fbd474f140e876f7f99e5084a1bc657278ba0404b9c37",
+      "bzip2_1.0.8.orig.tar.gz": "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+    },
+    "libraries": {
+      "libbz2.so.1.0": "7138aeb748f73c150b1d34d67de69139a441910cd7b269076ba3c8b986dea9a7"
+    },
+    "path": "pool/main/b/bzip2",
+    "version": "1.0.8-6ubuntu0.1"
+  },
+  "cairo": {
+    "files": {
+      "cairo_1.18.4-3.debian.tar.xz": "25cb656a9c4165f36950b01710683efce6b5b0e30b80d81d519d7c3d1a2f7b2a",
+      "cairo_1.18.4-3.dsc": "5dfb99f2896a2f23810cde3e80e930bd917079b143e4e984feb44ba018590d2a",
+      "cairo_1.18.4.orig.tar.xz": "445ed8208a6e4823de1226a74ca319d3600e83f6369f99b14265006599c32ccb"
+    },
+    "libraries": {
+      "libcairo-gobject.so.2": "3a7ae8610a5608a7d416e02eb5ea1c7f17b127729baf2b7bc0fbb7175662b081",
+      "libcairo.so.2": "f8ed09b8ed35a1c19be81434bf7cb0fde1c1a0355b8ac74b7d3cf97788bdffe6"
+    },
+    "path": "pool/main/c/cairo",
+    "version": "1.18.4-3"
+  },
+  "cups": {
+    "files": {
+      "cups_2.4.16-1ubuntu1.3.debian.tar.xz": "08e5525d0e8b76dcd1842dc044b01f7cc9a962469dc7198f009508515b456312",
+      "cups_2.4.16-1ubuntu1.3.dsc": "fa0ea02067fffe9d5125d00d22d4e0d7936ac52b788743db517baabeee94b4f6",
+      "cups_2.4.16.orig.tar.gz": "0339587204b4f9428dd0592eb301dec0bf9ea6ea8dce5d9690d56be585aba92d",
+      "cups_2.4.16.orig.tar.gz.asc": "94714372b58a5680d661613ad984444e555201b27bd562490c5a077d810b712d"
+    },
+    "libraries": {
+      "libcups.so.2": "5185d6b88452d0a0dff4d017f3d71a7211263a77b6dda2f6a820732dad87a51c"
+    },
+    "path": "pool/main/c/cups",
+    "version": "2.4.16-1ubuntu1.3"
+  },
+  "dbus": {
+    "files": {
+      "dbus_1.16.2-2ubuntu4.debian.tar.xz": "f1bccf4ec5d41440d6cb62fd0c60b02231c9b47de6a31e6a548beec1d42d6072",
+      "dbus_1.16.2-2ubuntu4.dsc": "5092503804ba08d1c7c24b3601827fe6490ba981687f42971b1cab1e1f92d502",
+      "dbus_1.16.2.orig.tar.xz": "0ba2a1a4b16afe7bceb2c07e9ce99a8c2c3508e5dec290dbb643384bd6beb7e2"
+    },
+    "libraries": {
+      "libdbus-1.so.3": "bb0b37afa67c7b6d664ca189f63fb92e75a690a340c4c13a149cc4dfbd8249ff"
+    },
+    "path": "pool/main/d/dbus",
+    "version": "1.16.2-2ubuntu4"
+  },
+  "e2fsprogs": {
+    "files": {
+      "e2fsprogs_1.47.2-3ubuntu4.debian.tar.xz": "6cdbd4f59b979c6e1a75c186b5b0d02b33d35c0410ceb329fc77aba9a313d9c6",
+      "e2fsprogs_1.47.2-3ubuntu4.dsc": "56bd049f448bc211a3a875a4baf35cf2a1eb082f13709426367d5a433166621c",
+      "e2fsprogs_1.47.2.orig.tar.gz": "6dcd67ff9d8b13274ba3f088e4318be4f5b71412cd863524423fc49d39a6371f",
+      "e2fsprogs_1.47.2.orig.tar.gz.asc": "2063f62a198dd3df21f789c990c2cf9b4a5de24ed55f0b78d86e97e98daffc9d"
+    },
+    "libraries": {
+      "libcom_err.so.2": "6fb3115b11fe7e14c26f3e086c4dc1fb41061130869a66c976e0ea69fdb912d6"
+    },
+    "path": "pool/main/e/e2fsprogs",
+    "version": "1.47.2-3ubuntu4"
+  },
+  "expat": {
+    "files": {
+      "expat_2.7.4-1ubuntu0.3.debian.tar.xz": "5b0901b1fbe078bc5ce39e9a04d0e84164495cad6130e7a2075605003b81db02",
+      "expat_2.7.4-1ubuntu0.3.dsc": "4573fd83536050fb27c979079942af6fd1353d885f056f4660f7746ff5444025",
+      "expat_2.7.4.orig.tar.gz": "5b356795b889d3e5b379433ece069b8781bf0727f6959ad3bbc9da0c22164f59"
+    },
+    "libraries": {
+      "libexpat.so.1": "64849bf7972c50b1d4d9b95682e2624df74e164268a528c22ef05f75a562eb2f"
+    },
+    "path": "pool/main/e/expat",
+    "version": "2.7.4-1ubuntu0.3"
+  },
+  "fontconfig": {
+    "files": {
+      "fontconfig_2.17.1-3ubuntu1.debian.tar.xz": "3125c7ad526f1c9791ddd58b9194af84cd05154446692168cd546e9a52d955b7",
+      "fontconfig_2.17.1-3ubuntu1.dsc": "1e0f7507102b7f8287052b0757f43017795d0e27c0b75d85cc41d9c523ff11c2",
+      "fontconfig_2.17.1.orig.tar.gz": "f07504cef87f171ee1748352e2df9b9f125352f620fa0d03a9284306ea2c40a4"
+    },
+    "libraries": {
+      "libfontconfig.so.1": "cabcdfea3d61540e8aa7f93a29642da1d1e35c8f5fd13549f4b8ee2ee0ab28f0"
+    },
+    "path": "pool/main/f/fontconfig",
+    "version": "2.17.1-3ubuntu1"
+  },
+  "freetype": {
+    "files": {
+      "freetype_2.14.2+dfsg-1ubuntu0.2.debian.tar.xz": "285fbbf6b784ff571b1751f5c410fc5b3e2c13ce0e1dd7d6708dadf3d81e009b",
+      "freetype_2.14.2+dfsg-1ubuntu0.2.dsc": "37305c65f89ccfdbfdaafba675a203865603180eedd44578fb30a3b38dc6ae0c",
+      "freetype_2.14.2+dfsg.orig-ft2demos.tar.xz": "ae9ed4b095e73a3fbdb90363c138ea62ac4b0f55aa4bb345b9b2458783f9284f",
+      "freetype_2.14.2+dfsg.orig-ft2demos.tar.xz.asc": "96e70ae6a1ee502ad6be9ec37ed32e11cb95f14d074863b9ca167468ccb0a8d9",
+      "freetype_2.14.2+dfsg.orig-ft2docs.tar.xz": "0514edfd6a7b480f753aa48789d7112038a218b0b06afdca320c4bcbc2f66e6b",
+      "freetype_2.14.2+dfsg.orig-ft2docs.tar.xz.asc": "67ca2966fa57ab5324c87c61dd7bd8ead5101e15e162dcf6b33705c6b5f331ad",
+      "freetype_2.14.2+dfsg.orig.tar.xz": "9a2bdc2c992fa82a309eccf5e8bcbf2a380a98ba22f9f2ec7e56767739a19a0a"
+    },
+    "libraries": {
+      "libfreetype.so.6": "36be278a8138d3e5773eb3f8491ff3fe73122a3051a9b36d1f86457ce0fad22d"
+    },
+    "path": "pool/main/f/freetype",
+    "version": "2.14.2+dfsg-1ubuntu0.2"
+  },
+  "fribidi": {
+    "files": {
+      "fribidi_1.0.16-5.debian.tar.xz": "72209d3e970d4d10d2a2c691c9177d3bfeee59d75a45bacd6ec2f004513b0283",
+      "fribidi_1.0.16-5.dsc": "bc60303e25c24c017928a8e19766a0d10c7196ddeb419a646b0781d746cba918",
+      "fribidi_1.0.16.orig.tar.xz": "1b1cde5b235d40479e91be2f0e88a309e3214c8ab470ec8a2744d82a5a9ea05c"
+    },
+    "libraries": {
+      "libfribidi.so.0": "c122a34c3e9cab264c9a07b21b75f16443a646cc8db4e84ac91e800daa7e03ce"
+    },
+    "path": "pool/main/f/fribidi",
+    "version": "1.0.16-5"
+  },
+  "gcc-16": {
+    "files": {
+      "gcc-16_16-20260322-1ubuntu1.debian.tar.xz": "d2912b1539846a5bfbe23e22191fb510d70af5d54ec2af5a15edff9b0ab95d9b",
+      "gcc-16_16-20260322-1ubuntu1.dsc": "64a579a45be2dafef92bf8e0984223dd1c009df061d2890f584fd8c08f41b2f2",
+      "gcc-16_16-20260322.orig.tar.gz": "7be0bbf2ed1797e31161993ea641331d230b9b95f1ca263e7e840a5843b61a4a"
+    },
+    "libraries": {
+      "libatomic.so.1": "eac440708f874c4d446671efb5353cebeaa829bd1f18cd8d5065cd6efefa387b",
+      "libgcc_s.so.1": "9d339ecb409578d6a5d587e6c537a8f9589b8a13fefba30d167433a4b5758bee",
+      "libstdc++.so.6": "5bb0d21308f123b6ad46c6f35b42cedfcb8d6d439a53aa3dae04d880aaffdde3"
+    },
+    "path": "pool/main/g/gcc-16",
+    "version": "16-20260322-1ubuntu1"
+  },
+  "gdk-pixbuf": {
+    "files": {
+      "gdk-pixbuf_2.44.5+dfsg-4ubuntu1.debian.tar.xz": "11bf231f34b9a1504ea0f02c71ec8c2ba3a8c6402d9096c1359d264a8b8ac312",
+      "gdk-pixbuf_2.44.5+dfsg-4ubuntu1.dsc": "c794a55b02751287cbcd3b283c0f859bb8c9f1b4989273ec9f0ff13a17c0343a",
+      "gdk-pixbuf_2.44.5+dfsg.orig.tar.xz": "1c5919d245d2686a8bdf6bff2c07ecd102e98bd580cfbb65b63c70d014f24030"
+    },
+    "libraries": {
+      "libgdk_pixbuf-2.0.so.0": "cff4a3872f06723a646be0e086d0e3b385a50bc3d27fac5ebfb83875b03c2c3a"
+    },
+    "path": "pool/main/g/gdk-pixbuf",
+    "version": "2.44.5+dfsg-4ubuntu1"
+  },
+  "glib2.0": {
+    "files": {
+      "glib2.0_2.88.0-1ubuntu0.1.debian.tar.xz": "39412140b3e7b71d32475cad47f64f728f1e10df27bfacbbb5544d21b683d608",
+      "glib2.0_2.88.0-1ubuntu0.1.dsc": "d018220f4ab35797b587a36031c72248ae9f3b25034d5caa0044dd13f6a5e37b",
+      "glib2.0_2.88.0.orig-unicode-data.tar.xz": "4b55352323696c72187f855981ed1f7d1594a53f257f7803a928749cab9f9f44",
+      "glib2.0_2.88.0.orig.tar.xz": "3546251ccbb3744d4bc4eb48354540e1f6200846572bab68e3a2b7b2b64dfd07"
+    },
+    "libraries": {
+      "libgio-2.0.so.0": "015bde05a0741bbc56b5af15f87eac3eb6e25767c69d8a499686a533b69a35d4",
+      "libglib-2.0.so.0": "3cc1aeae827f436a296ec488b80e6c45c150dccfb4525e7db275cc08772d322f",
+      "libgmodule-2.0.so.0": "aa2f41237a20b7b28e99ef9706d2b0bad3097e313f51272cfd14dadff8b195cb",
+      "libgobject-2.0.so.0": "8137127af8315f304e7099591a37a5a922801aaa39e10dc03daaf3c725066975",
+      "libgthread-2.0.so.0": "89e059588d075e57f11c6dc52520106a130fdd7d917fecb15fdc3fdb45e545aa"
+    },
+    "path": "pool/main/g/glib2.0",
+    "version": "2.88.0-1ubuntu0.1"
+  },
+  "glycin": {
+    "files": {
+      "glycin_2.1.1+ds-0ubuntu1.debian.tar.xz": "61c28e4f4a3be75a5b67a7da3b76ac23e989bd0a7f98e572acc76213cb355634",
+      "glycin_2.1.1+ds-0ubuntu1.dsc": "89b65026bf3effb54ed920fd2b73bf02f77494ae006af8bc5bda22b80dfcd908",
+      "glycin_2.1.1+ds.orig.tar.xz": "a3b733c04743942257137693550f1f5ff97fd96352aa24ad207955c0ccd41fc1"
+    },
+    "libraries": {
+      "libglycin-2.so.0": "5916cfcc0101ddf1863f6a5cc4c224662ea0614dc756d57ca860ef445b1dcfc2"
+    },
+    "path": "pool/main/g/glycin",
+    "version": "2.1.1+ds-0ubuntu1"
+  },
+  "gmp": {
+    "files": {
+      "gmp_6.3.0+dfsg-5ubuntu2.debian.tar.xz": "2eb9fc9ec44509e8c8123e28bd223b4e4efd565d48d30cc76c107ee1102d5f54",
+      "gmp_6.3.0+dfsg-5ubuntu2.dsc": "124ecc12680fb9cef589e9c4c60abba140cb5439f2742f109500fe7214d4db18",
+      "gmp_6.3.0+dfsg.orig.tar.xz": "bd2966e6d277f79328e894a5a9f3ba3fbf2ed2be81def5f48623e30c23fb1572"
+    },
+    "libraries": {
+      "libgmp.so.10": "fda9699eef15deda5f1c626e9140377a7f5d88c41516a54278ac02429cb20fa5"
+    },
+    "path": "pool/main/g/gmp",
+    "version": "2:6.3.0+dfsg-5ubuntu2"
+  },
+  "gnutls28": {
+    "files": {
+      "gnutls28_3.8.12-2ubuntu1.1.debian.tar.xz": "c6154db5511efc877f20b79753fbdb35c71b42e151b531f62b819db9466b3c45",
+      "gnutls28_3.8.12-2ubuntu1.1.dsc": "05af95f4a219bfa817324ac40c2d94d499e0b082e4cea63ea11693790d90673e",
+      "gnutls28_3.8.12.orig.tar.xz": "a7b341421bfd459acf7a374ca4af3b9e06608dcd7bd792b2bf470bea012b8e51",
+      "gnutls28_3.8.12.orig.tar.xz.asc": "7a70d4071502974666f2f661e4ab06ba06076efd20468e4198f5f09c7ace41e2"
+    },
+    "libraries": {
+      "libgnutls.so.30": "ebcc6a4dfae904dc956feb61cef5c36917cf36c19c5718d3c2be7e377ac65d27"
+    },
+    "path": "pool/main/g/gnutls28",
+    "version": "3.8.12-2ubuntu1.1"
+  },
+  "graphite2": {
+    "files": {
+      "graphite2_1.3.14-11ubuntu1.1.debian.tar.xz": "344b8604e1c2572c63f4d9c2296eb81508be57b2f87c74c9972c5baf5913ea94",
+      "graphite2_1.3.14-11ubuntu1.1.dsc": "aacabe733c50c79b44af9496a8f1c767b9aae7bbbfd132bbfab8b2a476c4d587",
+      "graphite2_1.3.14.orig.tar.gz": "7a3b342c5681921ce2e0c2496509d30b5b078399d5a7bd2358f95166d57d91df"
+    },
+    "libraries": {
+      "libgraphite2.so.3": "3f1376e8965733a4d31386d5de99c829b7704beba3b07987da9220d53f192da2"
+    },
+    "path": "pool/main/g/graphite2",
+    "version": "1.3.14-11ubuntu1.1"
+  },
+  "gtk+3.0": {
+    "files": {
+      "gtk+3.0_3.24.52-0ubuntu1.debian.tar.xz": "f8ad3b251e5b17c2579f5ea5eda842c8f18e258a09dc2974c6f459d4eafd3d39",
+      "gtk+3.0_3.24.52-0ubuntu1.dsc": "e728d7ed6115281cf76129a96f92e309d69eeafb696a88cf3a9884a0b1fa3dc1",
+      "gtk+3.0_3.24.52.orig.tar.xz": "80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f"
+    },
+    "libraries": {
+      "libgdk-3.so.0": "47bb58ca25405353b0546b932ddc5a92e74ee006a1904e4d0eca3df162ddd562",
+      "libgtk-3.so.0": "8dc29a8cc4eabd2f08316dbb74bb585a2738aba4e4895450487d736792eda425"
+    },
+    "path": "pool/main/g/gtk+3.0",
+    "version": "3.24.52-0ubuntu1"
+  },
+  "harfbuzz": {
+    "files": {
+      "harfbuzz_12.3.2-2.debian.tar.xz": "e60831c79be0f1621c559e621d6149a21195731126fc7b8b71c0b7a7369cfeea",
+      "harfbuzz_12.3.2-2.dsc": "d6e9e342b811b32697413fb8b9ad795b01227fc5ee7cd42680aad9e4e7877b4a",
+      "harfbuzz_12.3.2.orig.tar.xz": "6f6db164359a2da5a84ef826615b448b33e6306067ad829d85d5b0bf936f1bb8"
+    },
+    "libraries": {
+      "libharfbuzz.so.0": "b330ca2b82b22fbce5e1a15dabfeffdd97e9976c3a3e48a2696628bfd34526d5"
+    },
+    "path": "pool/main/h/harfbuzz",
+    "version": "12.3.2-2"
+  },
+  "keyutils": {
+    "files": {
+      "keyutils_1.6.3-6ubuntu3.debian.tar.xz": "a25a617f1a613e08b527968d123d822a255734a9a9fe7ec5851700a96ff8bfd4",
+      "keyutils_1.6.3-6ubuntu3.dsc": "ba44d62a5bcf68a8cbd872d8cabe7570b54a3b17101ea5ff260adf33de5c4302",
+      "keyutils_1.6.3.orig.tar.gz": "a61d5706136ae4c05bd48f86186bcfdbd88dd8bd5107e3e195c924cfc1b39bb4"
+    },
+    "libraries": {
+      "libkeyutils.so.1": "c0c8f8d5adec4abe76fa462d8ad7c010f50c61e2b67b9feaa6f44e462c12cf41"
+    },
+    "path": "pool/main/k/keyutils",
+    "version": "1.6.3-6ubuntu3"
+  },
+  "krb5": {
+    "files": {
+      "krb5_1.22.1-2ubuntu4.3.debian.tar.xz": "1484e1370b08b8198dbdd224873d5b003b4189b7d241f26b4ff7d15ccd122299",
+      "krb5_1.22.1-2ubuntu4.3.dsc": "0182814fcb04f0ba55ca77c9afda596ea1673130e6e34d5a357a1b1ea9eaaead",
+      "krb5_1.22.1.orig.tar.gz": "1a8832b8cad923ebbf1394f67e2efcf41e3a49f460285a66e35adec8fa0053af"
+    },
+    "libraries": {
+      "libgssapi_krb5.so.2": "4f782d07b48017ac292de3b71ddb10ce9b78b8569c7e2d9b1acf7ce3e7184408",
+      "libk5crypto.so.3": "c1c9f0c28f023ea2a2ab1f1ca2eb746e2de46e26e699900e6c90ed3f44960ad6",
+      "libkrb5.so.3": "5d3e9d95819a337afd253e677d895f3dcf350344b91f472966beacd3b3bb1829",
+      "libkrb5support.so.0": "c2cfe8901bda4f152d7df3ed0d89931e76fed316c1b7bcc3060e47ba91df3ab6"
+    },
+    "path": "pool/main/k/krb5",
+    "version": "1.22.1-2ubuntu4.3"
+  },
+  "lcms2": {
+    "files": {
+      "lcms2_2.17-1ubuntu0.2.debian.tar.xz": "4c2b51d9da799973848ab64491ab2bafdc93ffdde50cdbd9ba41d79689e07503",
+      "lcms2_2.17-1ubuntu0.2.dsc": "5f8c6db80b2d7b1ca94441943dde8d5e7d024c462ee803e0636550a80200fa37",
+      "lcms2_2.17.orig.tar.gz": "d11af569e42a1baa1650d20ad61d12e41af4fead4aa7964a01f93b08b53ab074"
+    },
+    "libraries": {
+      "liblcms2.so.2": "046e89ccd894994728028a8f00c2424b79cff4e3d9832530f964edddf1078d1b"
+    },
+    "path": "pool/main/l/lcms2",
+    "version": "2.17-1ubuntu0.2"
+  },
+  "libdatrie": {
+    "files": {
+      "libdatrie_0.2.14-1.debian.tar.xz": "9cde71692c59f4b440b0524ff309c564571b0b515b0ae63b0cfc1af6d730c9c1",
+      "libdatrie_0.2.14-1.dsc": "ae0434bcde3663feaea221c5ac6539baa19152ca02dc80d7280aef8fa839a38d",
+      "libdatrie_0.2.14.orig.tar.xz": "f04095010518635b51c2313efa4f290b7db828d6273e39b2b8858f859dfe81d5"
+    },
+    "libraries": {
+      "libdatrie.so.1": "4f82932cdedfe2cfa2e306fddb71c770249cc45375176b850ac3e25f2cc9c7e2"
+    },
+    "path": "pool/main/libd/libdatrie",
+    "version": "0.2.14-1"
+  },
+  "libepoxy": {
+    "files": {
+      "libepoxy_1.5.10-2build1.debian.tar.xz": "bf8ed4578aa15cbce2e67f1a1d735ee3388a13a50e4c9ace241a864cef640347",
+      "libepoxy_1.5.10-2build1.dsc": "1a110220397276bb6e0d0dbaa8718c9c87b11bf74a6804bc1d652a9153cb70e7",
+      "libepoxy_1.5.10.orig.tar.gz": "a7ced37f4102b745ac86d6a70a9da399cc139ff168ba6b8002b4d8d43c900c15"
+    },
+    "libraries": {
+      "libepoxy.so.0": "67533f0552bc23d90402a0df7bed6f4f40d8ec1946782b3f9d245c0e46a758ef"
+    },
+    "path": "pool/main/libe/libepoxy",
+    "version": "1.5.10-2build1"
+  },
+  "libffi": {
+    "files": {
+      "libffi_3.5.2-4.debian.tar.xz": "b609c6c98ece9551817d00c570d6ced0553bcf261c4568750ca8be1c95e24177",
+      "libffi_3.5.2-4.dsc": "537ef63c317c13600feee9398eb5137d5e8e82326330d85252f257c44ab161af",
+      "libffi_3.5.2.orig.tar.gz": "dd19253d3007f366319a51d248a40c9e5fcace4498cbea990b566291844e4e30"
+    },
+    "libraries": {
+      "libffi.so.8": "1a0dc86f787f73e025a6e521056360afcbe70f2a82cd808132fefc2b4ee95daa"
+    },
+    "path": "pool/main/libf/libffi",
+    "version": "3.5.2-4"
+  },
+  "libidn2": {
+    "files": {
+      "libidn2_2.3.8-4build1.debian.tar.xz": "6db2bd9e3b127c10d19ab7bf7c3ff4074c847e7c36ed3ad62fa6299017084cb1",
+      "libidn2_2.3.8-4build1.dsc": "71c5ea4ac74a90f59a6c641a03b17f140c431aa02ca861ebd5897fde84d1fbe8",
+      "libidn2_2.3.8.orig.tar.gz": "bbad1678d35d28e2c62e6a2577083829461402d9e47b908791c55314a5cb5e04",
+      "libidn2_2.3.8.orig.tar.gz.asc": "8995cab7db361d9d6989eab26d9b521c74236960a5d78250121c8d369b013bd8"
+    },
+    "libraries": {
+      "libidn2.so.0": "cdb48484c43a795c3722e286c31eb6238b4b7c3780043895dd9fa6b6041f78da"
+    },
+    "path": "pool/main/libi/libidn2",
+    "version": "2.3.8-4build1"
+  },
+  "libpng1.6": {
+    "files": {
+      "libpng1.6_1.6.57-1ubuntu0.1.debian.tar.xz": "65718f0c030fa120dfb934fd030918ea8558908063c77e3e452aa89b4c82c87f",
+      "libpng1.6_1.6.57-1ubuntu0.1.dsc": "c1b191f7a9f1f83a1106e8910d3331ee1c5304da747b83199014b0270f4cd2c5",
+      "libpng1.6_1.6.57.orig.tar.gz": "4cbb7b0746edc1683c9581b373365e955133b7f1243f171b7d1535b4415dfedb"
+    },
+    "libraries": {
+      "libpng16.so.16": "2a570998f08a406b4083b06888e528fa0c5d6cc3bef77b40026d661c91cbfb90"
+    },
+    "path": "pool/main/libp/libpng1.6",
+    "version": "1.6.57-1ubuntu0.1"
+  },
+  "libseccomp": {
+    "files": {
+      "libseccomp_2.6.0-2ubuntu5.debian.tar.xz": "13076780072032031635609c1d7df63c4a4ad33a04d3f751d286c20154dbf0d1",
+      "libseccomp_2.6.0-2ubuntu5.dsc": "0c74c8329d4febd0b5c74466dc418d104a49f61fd117c3f19465fca826797529",
+      "libseccomp_2.6.0.orig.tar.gz": "83b6085232d1588c379dc9b9cae47bb37407cf262e6e74993c61ba72d2a784dc",
+      "libseccomp_2.6.0.orig.tar.gz.asc": "52e338fa958128293cbd25d2be189e34da41c4f4abbb1b641cf58f373c001f94"
+    },
+    "libraries": {
+      "libseccomp.so.2": "df995d80c824876afc38528b5e71d258e1844eb524cd9d34f9a7898562fd99e7"
+    },
+    "path": "pool/main/libs/libseccomp",
+    "version": "2.6.0-2ubuntu5"
+  },
+  "libselinux": {
+    "files": {
+      "libselinux_3.9-4build1.debian.tar.xz": "7e32bfa1617f9ec5bca076d337a2495260cc56628a16813b910be7c81a4383be",
+      "libselinux_3.9-4build1.dsc": "6649868ebdd0b235b8c50e2357055cb91da89b3c1b9805c1b7d8f345f22b3952",
+      "libselinux_3.9.orig.tar.gz": "e7ee2c01dba64a0c35c9d7c9c0e06209d8186b325b0638a0d83f915cc3c101e8",
+      "libselinux_3.9.orig.tar.gz.asc": "3529c5a905fdfa9e0a8e926ce0333f508213cccd9f6e35ca1011e37412042ca5"
+    },
+    "libraries": {
+      "libselinux.so.1": "7538ee77765a27966563c0d22437a3080dcdb346ff76cc16d71a3ce3379a716a"
+    },
+    "path": "pool/main/libs/libselinux",
+    "version": "3.9-4build1"
+  },
+  "libtasn1-6": {
+    "files": {
+      "libtasn1-6_4.21.0-2.debian.tar.xz": "baeb1f6c25a1623e6b3834de85e2a69e81b82fdbd5bac9379fc5e699c83d9866",
+      "libtasn1-6_4.21.0-2.dsc": "781fb83a70d7e0357e6a70e54e11712b471ba11804e119d621682fc741376a4a",
+      "libtasn1-6_4.21.0.orig.tar.gz": "1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87",
+      "libtasn1-6_4.21.0.orig.tar.gz.asc": "a81037649b953c9ecb2e8f8fa24cb5c79456fd9af31499d6b753fa6569656807"
+    },
+    "libraries": {
+      "libtasn1.so.6": "1255353abfae7b9f52aedb0264876cd4c852f13c2acf3e2203ebd2aab79bce02"
+    },
+    "path": "pool/main/libt/libtasn1-6",
+    "version": "4.21.0-2"
+  },
+  "libthai": {
+    "files": {
+      "libthai_0.1.30-1.debian.tar.xz": "820cc8bbaf8e032393c2ff8c8422264922c384ca6a2920f00516051e3f2d9f37",
+      "libthai_0.1.30-1.dsc": "dd3e8be0d6afc47875cc554be7c0afe76448555e5d1bee1cb620219427699aa0",
+      "libthai_0.1.30.orig.tar.xz": "ddba8b53dfe584c3253766030218a88825488a51a7deef041d096e715af64bdd"
+    },
+    "libraries": {
+      "libthai.so.0": "dedacba149b8f955a4f37eb5793fad3128adcbfb4796da963e4a4a640f96e670"
+    },
+    "path": "pool/main/libt/libthai",
+    "version": "0.1.30-1"
+  },
+  "libunistring": {
+    "files": {
+      "libunistring_1.3-2build1.debian.tar.xz": "532952853fc91014d1946bf6620761b3f145d0db854b9cb50e9fba67ca31a31b",
+      "libunistring_1.3-2build1.dsc": "4421618798ca69760ab82a5ad3758636ffea6ca9df61a80416114d83fd0bb9f0",
+      "libunistring_1.3.orig.tar.xz": "f245786c831d25150f3dfb4317cda1acc5e3f79a5da4ad073ddca58886569527",
+      "libunistring_1.3.orig.tar.xz.asc": "62201b5b7ce9c0b033c50cefa5d7769dff4b7cee8205572e0cf917653cae9e33"
+    },
+    "libraries": {
+      "libunistring.so.5": "c762a289c02f716a12549d544a811715126067b9a6377057671d3fad9453a1fc"
+    },
+    "path": "pool/main/libu/libunistring",
+    "version": "1.3-2build1"
+  },
+  "libx11": {
+    "files": {
+      "libx11_1.8.13-1ubuntu0.1.diff.gz": "33cef8a2f61600704330ded455cc4faa5d1ed71cd461b1c7b10c1b3a390b016f",
+      "libx11_1.8.13-1ubuntu0.1.dsc": "0fda3800214957dc0d12481ba887aa279524ed05877b6e0585d55cd1eeaec985",
+      "libx11_1.8.13.orig.tar.gz": "acf0e7cd7541110e6330ecb539441a2d53061f386ec7be6906dfde0de2598470",
+      "libx11_1.8.13.orig.tar.gz.asc": "391221d291778f72b600104fb7907e8fb0ee61813ca5ab443bf0a0dcc3a1ce65"
+    },
+    "libraries": {
+      "libX11-xcb.so.1": "6a9047ac83e4e1afb8032e62332aa449e7c6307c731f621054c9c0573a460899",
+      "libX11.so.6": "badd43566333da97d916ab365c61227751d49cd5c0df5d49dabdbd67b8c6fd19"
+    },
+    "path": "pool/main/libx/libx11",
+    "version": "2:1.8.13-1ubuntu0.1"
+  },
+  "libxau": {
+    "files": {
+      "libxau_1.0.11-1build2.diff.gz": "18957318b721c1c0d82da7788452ad4c0af72d3ff38ca8646e9e8c2758fd1ec7",
+      "libxau_1.0.11-1build2.dsc": "d72615e4b8258d57d2a5f99c6af07e543f48ee4de352288804eb1ea12e0e2621",
+      "libxau_1.0.11.orig.tar.gz": "3a321aaceb803577a4776a5efe78836eb095a9e44bbc7a465d29463e1a14f189",
+      "libxau_1.0.11.orig.tar.gz.asc": "72320a0c036cc2d36bebdd7d279c402620e2f3553f639581dfb23736803ce258"
+    },
+    "libraries": {
+      "libXau.so.6": "2b742de65acd00f154ed156720af66c0c0af9a58360ba041f25a41e2f775fab5"
+    },
+    "path": "pool/main/libx/libxau",
+    "version": "1:1.0.11-1build2"
+  },
+  "libxcb": {
+    "files": {
+      "libxcb_1.17.0-2ubuntu1.diff.gz": "46de9f8ac632740414a9ac96f4262b43bb33292cbdcc972236342ded9e025f15",
+      "libxcb_1.17.0-2ubuntu1.dsc": "fd2bcc9d51fd2f4397f8e3940b615dab53038cab5f0b5c7ca69aeae56068061a",
+      "libxcb_1.17.0.orig.tar.gz": "2c69287424c9e2128cb47ffe92171e10417041ec2963bceafb65cb3fcf8f0b85"
+    },
+    "libraries": {
+      "libxcb-glx.so.0": "e58a788c3968ffd7e960451b9506054abfaf0deb0eab888955c9de948c2c7c7d",
+      "libxcb-randr.so.0": "a9444026ba3c927a917ff5a0ce47318bed09ab8f9382fe231c72b33da4ec8bbc",
+      "libxcb-render.so.0": "ee3c4a0893f4d944acbc83433234a97d94556e10c6a238e533f82b7a6bbe821b",
+      "libxcb-shape.so.0": "7c9790843b91da1804e020e87ec34ab138e3ef2002ba13b47ae9e1200466d167",
+      "libxcb-shm.so.0": "58fcb847e2009affbd7eeb1f6d39949f29ccc153f230e0b0d23de00d2b5c1353",
+      "libxcb-sync.so.1": "bf494083f05bc427135042b5cdaa5bf5fbe0886f34f611151dde0056257022c9",
+      "libxcb-xfixes.so.0": "37c933b3e89f66330a930207b3133ce5b2c7aade777c7711b70945cc7d4b2333",
+      "libxcb-xkb.so.1": "8bd1f0d28e17c99b45c30f72fdc048c5ea511b359abe20a92c8da9c2d39d7bfe"
+    },
+    "path": "pool/main/libx/libxcb",
+    "version": "1.17.0-2ubuntu1"
+  },
+  "libxcomposite": {
+    "files": {
+      "libxcomposite_0.4.6-1build1.diff.gz": "c8aeb17c7bebfce1f191e45ae9c899bfc05eee1367377ea151e73cf76b621837",
+      "libxcomposite_0.4.6-1build1.dsc": "e77d5f62f9df3899197e3fa7c0cdfa21f8677cd82e3b18f92c84ca5db064c457",
+      "libxcomposite_0.4.6.orig.tar.gz": "3599dfcd96cd48d45e6aeb08578aa27636fa903f480f880c863622c2b352d076",
+      "libxcomposite_0.4.6.orig.tar.gz.asc": "5774dceebd9cfd3c609f96a9ca3b86b31a333318932f4e3afb6f9c93837e2483"
+    },
+    "libraries": {
+      "libXcomposite.so.1": "be906a680b3888b37233cc3d3327ae3e989a943e8aa0ba80d493072dde5f5fa2"
+    },
+    "path": "pool/main/libx/libxcomposite",
+    "version": "1:0.4.6-1build1"
+  },
+  "libxcursor": {
+    "files": {
+      "libxcursor_1.2.3-1build1.debian.tar.xz": "8a00f0652079d0318c16636951601e7fcb32d13eb7917b992fe71bd44e707bce",
+      "libxcursor_1.2.3-1build1.dsc": "38947a4b583a0b0a7c816609e221c11904e98d5551469e69ae19831b0356d5d3",
+      "libxcursor_1.2.3.orig.tar.gz": "74e72da27e61cc2cfd2e267c14f500ea47775850048ee0b00362a55c9b60ee9b"
+    },
+    "libraries": {
+      "libXcursor.so.1": "0d8321ceafa73ca8f3921221055051be4e4a2ad75aa59f946578182e1ca45832"
+    },
+    "path": "pool/main/libx/libxcursor",
+    "version": "1:1.2.3-1build1"
+  },
+  "libxdamage": {
+    "files": {
+      "libxdamage_1.1.7-1.debian.tar.xz": "25611c18c9369598357f5aabc12e1b7948ab36dd15da0c6bec7df85d878911fb",
+      "libxdamage_1.1.7-1.dsc": "9bed743753b843ad8466a1109d023e4adacd3a668e2c6568eca6963116987a1d",
+      "libxdamage_1.1.7.orig.tar.xz": "127067f521d3ee467b97bcb145aeba1078e2454d448e8748eb984d5b397bde24"
+    },
+    "libraries": {
+      "libXdamage.so.1": "25b558d1963cdce972682a289e577ac29e939ae935b7a32f75c3f526db453c6e"
+    },
+    "path": "pool/main/libx/libxdamage",
+    "version": "1:1.1.7-1"
+  },
+  "libxdmcp": {
+    "files": {
+      "libxdmcp_1.1.5-2.diff.gz": "c64245c976c5e54214c43936aa73a7186c417f549fb0d10ee396fe34d6115196",
+      "libxdmcp_1.1.5-2.dsc": "c69bdf96d80bdaa2759bf32131e6ec60a5d3e397963f3b13370789dfe8704cdc",
+      "libxdmcp_1.1.5.orig.tar.gz": "31a7abc4f129dcf6f27ae912c3eedcb94d25ad2e8f317f69df6eda0bc4e4f2f3",
+      "libxdmcp_1.1.5.orig.tar.gz.asc": "0c7666da02d66ab785584cd16a6f9324f0d949555734e70b3b1385e525c7860b"
+    },
+    "libraries": {
+      "libXdmcp.so.6": "24beecbb0faf600d1a646b5edfc8c144da6f2965cb427598f4e17edc1285a733"
+    },
+    "path": "pool/main/libx/libxdmcp",
+    "version": "1:1.1.5-2"
+  },
+  "libxext": {
+    "files": {
+      "libxext_1.3.4-1build3.diff.gz": "3396fd89de84e412bb191029872b7142ebd25044e4ddea7597f92adec956d6a9",
+      "libxext_1.3.4-1build3.dsc": "9384eeeebb3b39b130f98b75776b9cea69815f2476a032f4c3aa9ef79e9034b7",
+      "libxext_1.3.4.orig.tar.gz": "8ef0789f282826661ff40a8eef22430378516ac580167da35cc948be9041aac1"
+    },
+    "libraries": {
+      "libXext.so.6": "9e358938dc783704b75a8a27f07b9a2cc7dfb7ff73fd05cbcfe634b8c2afc74a"
+    },
+    "path": "pool/main/libx/libxext",
+    "version": "2:1.3.4-1build3"
+  },
+  "libxfixes": {
+    "files": {
+      "libxfixes_6.0.0-2build2.diff.gz": "d5e53994d7e42af810927740ed5d66c72c64379f47aab3d993122f4568211896",
+      "libxfixes_6.0.0-2build2.dsc": "b6efb125ef7de85b396b106f231ec4123c3337da78136cba8a477a58ce4948a1",
+      "libxfixes_6.0.0.orig.tar.gz": "82045da5625350838390c9440598b90d69c882c324ca92f73af9f0e992cb57c7",
+      "libxfixes_6.0.0.orig.tar.gz.asc": "e5598f42aa32140936c7772ab4d99ba35ecb859c29adc1703bb51440e7a54928"
+    },
+    "libraries": {
+      "libXfixes.so.3": "04f371370ab65d552b214c9d57ac8b05c8fd9127b1bd55e29bd297f417241de0"
+    },
+    "path": "pool/main/libx/libxfixes",
+    "version": "1:6.0.0-2build2"
+  },
+  "libxi": {
+    "files": {
+      "libxi_1.8.2-2ubuntu0.26.04.1.diff.gz": "ccd7f0233d28bbb891a0dd0cb85e8e5e5cedf4ccb020b3e87deddc58d1277999",
+      "libxi_1.8.2-2ubuntu0.26.04.1.dsc": "d85de5b12241fd3888e4c3ec2b800315e4e0f1e8026b9a67ddf4f80d0e812c38",
+      "libxi_1.8.2.orig.tar.gz": "5542daec66febfeb6f51d57abfa915826efe2e3af57534f4105b82240ea3188d",
+      "libxi_1.8.2.orig.tar.gz.asc": "acfaf42beee3690980632c5ec4d9948276da969f07beea6bd09312d63fa7fb45"
+    },
+    "libraries": {
+      "libXi.so.6": "47f313413792d915667de5bc7d783255b432604c52237df17fb8306c172185d1"
+    },
+    "path": "pool/main/libx/libxi",
+    "version": "2:1.8.2-2ubuntu0.26.04.1"
+  },
+  "libxinerama": {
+    "files": {
+      "libxinerama_1.1.4-3build2.diff.gz": "aa4fc03307d77c0d99817c66698f38274475c8586f843bb317216c891e1811ad",
+      "libxinerama_1.1.4-3build2.dsc": "2a0e5748d0845299a68b1664cd31562b7b82d60fb9085af58c3d6d8afd176b0a",
+      "libxinerama_1.1.4.orig.tar.gz": "64de45e18cc76b8e703cb09b3c9d28bd16e3d05d5cd99f2d630de2d62c3acc18"
+    },
+    "libraries": {
+      "libXinerama.so.1": "a8af5dca7e30f9b8e949afb5afe8aee91e4d561602feb930efe010df949a47cc"
+    },
+    "path": "pool/main/libx/libxinerama",
+    "version": "2:1.1.4-3build2"
+  },
+  "libxkbcommon": {
+    "files": {
+      "libxkbcommon_1.13.1-1.debian.tar.xz": "7fd4bf7ebfc4c0c8f5bf75b59f9ad8c697618f07ed52feff135113c4ab2d56c9",
+      "libxkbcommon_1.13.1-1.dsc": "c91012642eaa49c35e630be3be1cc56b96d25eeb20a06dbe4bdbf529c19e7913",
+      "libxkbcommon_1.13.1.orig.tar.gz": "6802621c81b674e468d2346a8f6d9a48ba5c154b72434a1c9e1a3eaa29f36fb5"
+    },
+    "libraries": {
+      "libxkbcommon-x11.so.0": "b6df348078e99c8ba85f4aa4203fecff6a1e3e2b668c5bc815f6dad686560c51",
+      "libxkbcommon.so.0": "8b7d244ea1df8b1c073069344f8c705bab90d6b6bcafb96f1c2eccc2312f4946"
+    },
+    "path": "pool/main/libx/libxkbcommon",
+    "version": "1.13.1-1"
+  },
+  "libxkbfile": {
+    "files": {
+      "libxkbfile_1.1.0-1build5.diff.gz": "682d43ec41f7de710e88766bfecca73f33294e360f08b5552e94ed532fa7de24",
+      "libxkbfile_1.1.0-1build5.dsc": "75d1cf78a20d573788cdc5fbc598d4460daf5cf5757c51cb1c62c455ad74f276",
+      "libxkbfile_1.1.0.orig.tar.gz": "2a92adda3992aa7cbad758ef0b8dfeaedebb49338b772c64ddf369d78c1c51d3",
+      "libxkbfile_1.1.0.orig.tar.gz.asc": "998e90cb1bf5cff3386ea0c1715370fd9753c4bfdb49e81c9131de6ba60aa1fa"
+    },
+    "libraries": {
+      "libxkbfile.so.1": "ed8ddf708d92914d1d2c4a3a52aeb4bc9a32e74d419ed4aebb7e6ab8ee671a5c"
+    },
+    "path": "pool/main/libx/libxkbfile",
+    "version": "1:1.1.0-1build5"
+  },
+  "libxrandr": {
+    "files": {
+      "libxrandr_1.5.4-1build1.diff.gz": "5020cd3e92a586cebf7b3eeb8f5776841356283c3c3b57612bba7cc4e53a08b6",
+      "libxrandr_1.5.4-1build1.dsc": "cb18c554ec6aba14a67ea8e41581ab8d34765a7e77e2a1ec6c0dd07490d128c3",
+      "libxrandr_1.5.4.orig.tar.gz": "c72c94dc3373512ceb67f578952c5d10915b38cc9ebb0fd176a49857b8048e22",
+      "libxrandr_1.5.4.orig.tar.gz.asc": "2444694037ee4dc16f1886962a429516682011bbe12e3ca2c59342cbe91fa400"
+    },
+    "libraries": {
+      "libXrandr.so.2": "de834ac7818cdfd326ddea6859781780a20397ff5877508c203eb07b694a412c"
+    },
+    "path": "pool/main/libx/libxrandr",
+    "version": "2:1.5.4-1build1"
+  },
+  "libxrender": {
+    "files": {
+      "libxrender_0.9.12-1ubuntu0.26.04.1.diff.gz": "0eac7425fda299c6a92fb9039993c8a872a6362cf818fcbf66f7a1d95bb54b1a",
+      "libxrender_0.9.12-1ubuntu0.26.04.1.dsc": "31fcf2dc1189febf6962c720cf72da8ab2492af0c91301b324eaaadf9a7469b2",
+      "libxrender_0.9.12.orig.tar.gz": "0fff64125819c02d1102b6236f3d7d861a07b5216d8eea336c3811d31494ecf7",
+      "libxrender_0.9.12.orig.tar.gz.asc": "0bbd310ac3974ef398cf4d8a4b362b0b4d60ceb43e6eba393c3cc740b03816fc"
+    },
+    "libraries": {
+      "libXrender.so.1": "36bdfe5ef226fee210910e9a0747b5ba5feb12713f0eef6c1c100d6df45aaa89"
+    },
+    "path": "pool/main/libx/libxrender",
+    "version": "1:0.9.12-1ubuntu0.26.04.1"
+  },
+  "libxres": {
+    "files": {
+      "libxres_1.2.1-1build2.debian.tar.xz": "047e7db08f326acda55e48917fe35d657f1f5d597bfd26be095e19534b149d20",
+      "libxres_1.2.1-1build2.dsc": "d6378ff3fe30133a9cdac1fec44ce1ff879ceb02be9337be0b2b932d78d2400d",
+      "libxres_1.2.1.orig.tar.gz": "918fb33c3897b389a1fbb51571c5c04c6b297058df286d8b48faa5af85e88bcc"
+    },
+    "libraries": {
+      "libXRes.so.1": "6254b635bf62a576fe9410fcd25fea6b4f7e66d4fe33d50fd7c7aebbc0a657cb"
+    },
+    "path": "pool/main/libx/libxres",
+    "version": "2:1.2.1-1build2"
+  },
+  "libxtst": {
+    "files": {
+      "libxtst_1.2.5-1ubuntu0.1.diff.gz": "904905d669fe421b629dda8d98f221841552c720ea90b8c4c807b7e1e6365282",
+      "libxtst_1.2.5-1ubuntu0.1.dsc": "9b4ef3b62f85b7e28ac37be8a9646d7f552ed26f9a0744dd5d035b488404cef0",
+      "libxtst_1.2.5.orig.tar.gz": "244ba6e1c5ffa44f1ba251affdfa984d55d99c94bb925a342657e5e7aaf6d39c",
+      "libxtst_1.2.5.orig.tar.gz.asc": "d2d8a029e6fbe2c1ebacafd6ee78bc2f41ea04440327011891145a088e0bc64e"
+    },
+    "libraries": {
+      "libXtst.so.6": "4494cd499423eeae05077943a3c0e0adc6f6b68ce524d3b4d3c9a8c052eb52d5"
+    },
+    "path": "pool/main/libx/libxtst",
+    "version": "2:1.2.5-1ubuntu0.1"
+  },
+  "libzstd": {
+    "files": {
+      "libzstd_1.5.7+dfsg-3.debian.tar.xz": "ada18b02a46878f2f0a845fd003179ab9591f7f96f0b984db06a024ab46ae81f",
+      "libzstd_1.5.7+dfsg-3.dsc": "e32b7bb90ac7b312238add6abb77023cec6f59385b1c9a78b41b69ea2ef5001a",
+      "libzstd_1.5.7+dfsg.orig.tar.xz": "0c092ef267edce57ba7f3f2645c861f72eaf5e76273c6c3632869423464b90a5"
+    },
+    "libraries": {
+      "libzstd.so.1": "060eeb79531d435306665fd78329d8a9dd579f95876c5960bb67937825362a80"
+    },
+    "path": "pool/main/libz/libzstd",
+    "version": "1.5.7+dfsg-3"
+  },
+  "mesa": {
+    "files": {
+      "mesa_26.0.3-1ubuntu1.debian.tar.xz": "010bb3c0beac97d1b298ae0943feb811445ab20c2b2e853c62bf515f72eb5960",
+      "mesa_26.0.3-1ubuntu1.dsc": "d55740730ed97a89c174dee72cc72353148831be9ea214fe4a8d473cd22de144",
+      "mesa_26.0.3.orig.tar.xz": "ddb7443d328e89aa45b4b6b80f077bf937f099daeca8ba48cabe32aab769e134",
+      "mesa_26.0.3.orig.tar.xz.asc": "bd65d09b963df2acd5734d3a30c9084e86c4f41296bc07363fa99f976b07ab27"
+    },
+    "libraries": {
+      "libgbm.so.1": "211dbc88322277366489b3901ea9f35ec00af8e0187519fbbfb5e43799435c4a"
+    },
+    "path": "pool/main/m/mesa",
+    "version": "26.0.3-1ubuntu1"
+  },
+  "ncurses": {
+    "files": {
+      "ncurses_6.6+20251231-1.debian.tar.xz": "fd4a1fd7113e034175310bda8f4589854a0f66fe70482a6bd553de73d773303c",
+      "ncurses_6.6+20251231-1.dsc": "1c7b340d53b1fc75df31bc219e6395c7d6474348b2ec968098c1a0cc7cecfe0e",
+      "ncurses_6.6+20251231.orig.tar.gz": "e280541f4f601b8586bec305976c873fd641607f9bc4254bf661034dcccac4e9",
+      "ncurses_6.6+20251231.orig.tar.gz.asc": "ccb61134c7ffd365aa1f7f3afc3dadaadbda3a46aee463b289c9d0dddb2e9bd3"
+    },
+    "libraries": {
+      "libtinfo.so.6": "085dbbe5dc38619276bdd0af37ae588969b1308baded09a2990ce8824a602912"
+    },
+    "path": "pool/main/n/ncurses",
+    "version": "6.6+20251231-1"
+  },
+  "nettle": {
+    "files": {
+      "nettle_3.10.2-1.debian.tar.xz": "6f5be658d8bfbc5ffd3c75bd15b8a40fd51c5dd4ae10519d7835be135944f0a7",
+      "nettle_3.10.2-1.dsc": "e2f713973191da5d021759173f2176c21abb5f9420df45cd93a8ff058d62493f",
+      "nettle_3.10.2.orig.tar.gz": "fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5",
+      "nettle_3.10.2.orig.tar.gz.asc": "3496de6ba5685733aaab2e4e611ea5860fdd76964c56c995f5a0b4c2ec5084ae"
+    },
+    "libraries": {
+      "libhogweed.so.6": "67bdc12f1ffe643142d5e185a6a8f654fd38cd14e77bae68201cf9aa71b00b61",
+      "libnettle.so.8": "68c2f760d329a85ce1aa5cfc5e48ffece235258159005726798ad14e6f96a789"
+    },
+    "path": "pool/main/n/nettle",
+    "version": "3.10.2-1"
+  },
+  "nspr": {
+    "files": {
+      "nspr_4.38.2-1ubuntu1.debian.tar.xz": "8cef3df281edd88e12b914e50d5aafa387749ab64126f9c9727c89fa6c955a28",
+      "nspr_4.38.2-1ubuntu1.dsc": "c74a041ad94e51e734d4cf96b0f3ae19311fa55198e4880b990b0cd3c018e97a",
+      "nspr_4.38.2.orig.tar.gz": "e4092faeab77bdc9b32db1113e4215948ee768e26c4666db3b5a60b35f2c9105"
+    },
+    "libraries": {
+      "libnspr4.so": "a10c172b4eecc3b7fd6a2fbca9d3c516e0d951dce21cc91d9fc4e1d68136f7d9",
+      "libplc4.so": "7ea65b5a584b357bf118bd86f465cff4b694b392dd80b3ace736b70bcae445ea",
+      "libplds4.so": "e716d44af5086d565d644a1fbf31d51fcac629e7dd3794eaa8e7d5779150218d"
+    },
+    "path": "pool/main/n/nspr",
+    "version": "2:4.38.2-1ubuntu1"
+  },
+  "nss": {
+    "files": {
+      "nss_3.120-1ubuntu2.2.debian.tar.xz": "c55dcbe7173de38e282fbecf239d593811aa8a54cc788fecc8598d979ce315c1",
+      "nss_3.120-1ubuntu2.2.dsc": "0d8ba4c52774cffa37ac09cfd20b1fa15082b4d0445141a5236ee65e724c54b0",
+      "nss_3.120.orig.tar.gz": "7ce5f5b3a172a41539ffc118d8ef4834974d0a6a782743e4a05a4e208dd6d22f"
+    },
+    "libraries": {
+      "libfreebl3.so": "41873941c542c2887f765921c7e64f83be9428999799eec0bcef576a736683d9",
+      "libfreeblpriv3.so": "cbacbd0448ca893be35b2cbbd887dbbcc4b21e68207a267b1148c9a6b5140847",
+      "libnss3.so": "a8ed17ad5523dbbc92484feba50fe1883a0bbd653517dffcc8e8ff172d4633c8",
+      "libnssckbi.so": "1dd3fb18ae48ec5f2caf9f7ceebc2efc7b25ab46e56c734eef81032dace93a48",
+      "libnssdbm3.so": "ddb969ed97706d2c34e9b347d74c4dfd209502a9ba4b329562bbdb44c65de4ef",
+      "libnssutil3.so": "98003226b72187f39454e750091ce560232a43e91789c712b9a31ccccbc0b723",
+      "libsmime3.so": "c36cfd9281d9767f18ff17544454b76aec9aaa0f606f1cdd3f0299d13ebe8068",
+      "libsoftokn3.so": "858bfb8e720f79c6c2f4575a18b18d85971e8188bc72333bbd06d41c312f0e0e"
+    },
+    "path": "pool/main/n/nss",
+    "version": "2:3.120-1ubuntu2.2"
+  },
+  "openssl": {
+    "files": {
+      "openssl_3.5.5-1ubuntu3.8.debian.tar.xz": "bbea4a7ca0f9701ab85de0bd86dd6e4ba7f9f043dfc7e61efdf7785f4c3dc6b0",
+      "openssl_3.5.5-1ubuntu3.8.dsc": "6d53b899cb183a9f3518e758a21968f4ed8406bfbb0f33b772e58d87a788f9d4",
+      "openssl_3.5.5.orig.tar.gz": "b28c91532a8b65a1f983b4c28b7488174e4a01008e29ce8e69bd789f28bc2a89",
+      "openssl_3.5.5.orig.tar.gz.asc": "eaef5b1054b84b8d1e6c61c9fc8867828be5ce686d0221580faf8bdc16489da9"
+    },
+    "libraries": {
+      "libcrypto.so.3": "d4e13113857c082b6b514a32e32e88eb160a4cfb654478f3fcb2078db8cc2622",
+      "libssl.so.3": "54623b6e74fb2349ce584c0becc90e490c8c4b14bee468b0bf45143d7f1441f0"
+    },
+    "path": "pool/main/o/openssl",
+    "version": "3.5.5-1ubuntu3.8"
+  },
+  "p11-kit": {
+    "files": {
+      "p11-kit_0.26.2-2.debian.tar.xz": "1e0be1ac6c3f47a44305855b1c54e22064516a258eef911119c4944d5530b87f",
+      "p11-kit_0.26.2-2.dsc": "066316279c279ca964caa83d92b0f9263914fbbe3c329419e3eec9ffb30540fb",
+      "p11-kit_0.26.2.orig.tar.xz": "09fd9f44da4813a3141e73d5e7cf7008e5660d0405f13d56c15e1da9dcecf828",
+      "p11-kit_0.26.2.orig.tar.xz.asc": "a2c205bbac7857adc91eb2670304c2ac6649aa9eaf4aab81bf0e46e124f13d8b"
+    },
+    "libraries": {
+      "libp11-kit.so.0": "2611eeb039dbed48839d90afe3d9ad3e5bd9edca2989af05dc62a93c3ff41fed"
+    },
+    "path": "pool/main/p/p11-kit",
+    "version": "0.26.2-2"
+  },
+  "pango1.0": {
+    "files": {
+      "pango1.0_1.57.0-1.debian.tar.xz": "640e0f81fa5623faf64a499a64d8cca65bb0155f04d7e702466934c4b622ebca",
+      "pango1.0_1.57.0-1.dsc": "d8a6e375236a70b7a84fb96b29c5f63b26a635beaa97ba2a19ec0e0c99430482",
+      "pango1.0_1.57.0.orig.tar.xz": "890640c841dae77d3ae3d8fe8953784b930fa241b17423e6120c7bfdf8b891e7"
+    },
+    "libraries": {
+      "libpango-1.0.so.0": "5c2d126df8d1e1beb793bf400c9bed6a3384e95b16d54cea85643bad046973f3",
+      "libpangocairo-1.0.so.0": "c159cd8c2f4b85893bd8a0a5247c0c65cd12b4b8d0a74a5ee36aa844fb7850fb",
+      "libpangoft2-1.0.so.0": "e80bafce7e827bc43dd5d519a6332786943ee167dddb698cdcbef15387c97dc2"
+    },
+    "path": "pool/main/p/pango1.0",
+    "version": "1.57.0-1"
+  },
+  "pcre2": {
+    "files": {
+      "pcre2_10.46-1ubuntu0.1.diff.gz": "fb4a9db27e5739810e8373678cf5dfb68a552692fed66680a79fa50bdc833eeb",
+      "pcre2_10.46-1ubuntu0.1.dsc": "565e2111fc2dedbcb2cb2fd3d696aba6496b2941b10c2dc9e6243993d32cd3aa",
+      "pcre2_10.46.orig.tar.gz": "8d28d7f2c3b970c3a4bf3776bcbb5adfc923183ce74bc8df1ebaad8c1985bd07"
+    },
+    "libraries": {
+      "libpcre2-8.so.0": "1896c0dee31c0b04cf749092fafc383178817b02a2304e9128246108920d5156"
+    },
+    "path": "pool/main/p/pcre2",
+    "version": "10.46-1ubuntu0.1"
+  },
+  "pixman": {
+    "files": {
+      "pixman_0.46.4-1.diff.gz": "6e642aa9ca3c9e36d66ac3680a7b63daa73991f8e04429be45841109ddd996b4",
+      "pixman_0.46.4-1.dsc": "cb83e2f57bff31103db1d6248cacf07862cf060fcbd651b03bdd4cafb61df62c",
+      "pixman_0.46.4.orig.tar.gz": "d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c"
+    },
+    "libraries": {
+      "libpixman-1.so.0": "8740b21b15423da495da1c89e83d0fb64ca871bd4da47341d0422d7afb3b25e3"
+    },
+    "path": "pool/main/p/pixman",
+    "version": "0.46.4-1"
+  },
+  "python3.14": {
+    "files": {
+      "python3.14_3.14.4-1ubuntu0.2.debian.tar.xz": "c23cc6a28530e50e6d2c99bc7aa05122d00fd2f6d7d619184a95cb1dcff31fbe",
+      "python3.14_3.14.4-1ubuntu0.2.dsc": "00771af0fbfa9e80f9269df87d346ebec91d7eddad597a674eaec0844911e165",
+      "python3.14_3.14.4.orig.tar.xz": "d923c51303e38e249136fc1bdf3568d56ecb03214efdef48516176d3d7faaef8"
+    },
+    "libraries": {
+      "libpython3.14.so.1.0": "982cb3768d1d8b00126255ee2785bccf8360c68b197fb3dec95858ab56195f87"
+    },
+    "path": "pool/main/p/python3.14",
+    "version": "3.14.4-1ubuntu0.2"
+  },
+  "readline": {
+    "files": {
+      "readline_8.3-4.debian.tar.xz": "506ec377afd3688752554271e6d9a69c12a4d19ec1c002116fc70967ca6a5bdf",
+      "readline_8.3-4.dsc": "fce5107e62911aa84c18d6049469cb34c31db7fd35ab9f8182e4da7fb6959527",
+      "readline_8.3.orig.tar.gz": "fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc"
+    },
+    "libraries": {
+      "libreadline.so.8": "d2e865b97bc4631f9eec46a202d69f5407695734a3bbaeb8c838a93d1bfe5902"
+    },
+    "path": "pool/main/r/readline",
+    "version": "8.3-4"
+  },
+  "sqlite3": {
+    "files": {
+      "sqlite3_3.46.1-9ubuntu0.3.debian.tar.xz": "5d102099a3ed96c4e7edf6a53ef3a9121cd6b36c4809536a2033d348c54ea29c",
+      "sqlite3_3.46.1-9ubuntu0.3.dsc": "bb0151d1479c9a498043a0c86b943805b0b6eeae0e997ed227280e717b848d5e",
+      "sqlite3_3.46.1.orig-www.tar.xz": "648df41a8e532882b1905df45919aae4bafaf74c455f66bc86f1f52f45c8b8f0",
+      "sqlite3_3.46.1.orig.tar.xz": "d0cdd2ece271b29e7ce18095745d892517ee26d0f270065b3a25c2e9eb11639c"
+    },
+    "libraries": {
+      "libsqlite3.so.0": "4633a4be13fdf05cb0f859e04fb06077a1fe30a90e405721a23873bd1f3d88a8"
+    },
+    "path": "pool/main/s/sqlite3",
+    "version": "3.46.1-9ubuntu0.3"
+  },
+  "systemd": {
+    "files": {
+      "systemd_259.5-0ubuntu3.4.debian.tar.xz": "34048bc4b67dce61835a5a959d903f912d68bb09a93ba654e6ae33410c74aaa9",
+      "systemd_259.5-0ubuntu3.4.dsc": "c4c764e0b98b7840619f16f42fb8229a344bc2946bd1a74612280d5e218f8177",
+      "systemd_259.5.orig.tar.gz": "80ed55a8a69c4bd1fb12a36659303372b37baf9ee224ef4f032db4b748be0f76"
+    },
+    "libraries": {
+      "libsystemd.so.0": "9405c27411b652140806ab7576f7d76610f67bde662ba730efc7aa7171785011",
+      "libudev.so.1": "17a934f550b880125c51294a261da6569ee7b8fae089730aeea6db8a8166f403"
+    },
+    "path": "pool/main/s/systemd",
+    "version": "259.5-0ubuntu3.4"
+  },
+  "util-linux": {
+    "files": {
+      "util-linux_2.41.3-3ubuntu2.2.debian.tar.xz": "e8f366168a1483616c1baf06420e341789340dcd2a98b9d8423f076d6cffa043",
+      "util-linux_2.41.3-3ubuntu2.2.dsc": "b9eacaa3492855d3260d45cabbc82aa8313718bf60ec86f12cd2c74095c2de2b",
+      "util-linux_2.41.3.orig.tar.xz": "3330d873f0fceb5560b89a7dc14e4f3288bbd880e96903ed9b50ec2b5799e58b"
+    },
+    "libraries": {
+      "libblkid.so.1": "c6c40ef148122df950ba53c4e44f7b45860da2381bf59fa8d4a645e7bfa55cb8",
+      "libmount.so.1": "ada01a744a6b665fae43097f3b93400aa74b20d6b59e2d51b9dd28c8747cccbb",
+      "libuuid.so.1": "aef01d22b409ace7db97357b8b47332cd3e10c262ffa3c4014f3eeb44b968620"
+    },
+    "path": "pool/main/u/util-linux",
+    "version": "2.41.3-3ubuntu2.2"
+  },
+  "xcb-util": {
+    "files": {
+      "xcb-util_0.4.1-1build1.debian.tar.xz": "16108efb7f64881f1ae80ffa061c083354d678fff04d43e6ba5356906d4acd7b",
+      "xcb-util_0.4.1-1build1.dsc": "3fd4a558c8bad2192182ca422c31737137b2def2a0a242d3fd802e88cc02f688",
+      "xcb-util_0.4.1.orig.tar.gz": "21c6e720162858f15fe686cef833cf96a3e2a79875f84007d76f6d00417f593a"
+    },
+    "libraries": {
+      "libxcb-util.so.1": "98ccb94e3248b26e7c5f394ab00374f961a702f546fa10db933c7c205c409ec8"
+    },
+    "path": "pool/main/x/xcb-util",
+    "version": "0.4.1-1build1"
+  },
+  "xcb-util-cursor": {
+    "files": {
+      "xcb-util-cursor_0.1.6-1.debian.tar.xz": "fdec6738e9b87d1236dace3cea3a8088a5e3f7f260bdf544859edd4670326933",
+      "xcb-util-cursor_0.1.6-1.dsc": "cc3661196eb789aab7d46c1c7f91a7634c4636e44b2b49c420370c2678376c5f",
+      "xcb-util-cursor_0.1.6.orig.tar.gz": "eae38b2dfc5c529a886e507ef576b12d2a20aa1f149608e4853af760f31be60b",
+      "xcb-util-cursor_0.1.6.orig.tar.gz.asc": "e1ef1b70d8efb9b766256650d930bd133067e46c13e1b86763efe0e2d8a29a54"
+    },
+    "libraries": {
+      "libxcb-cursor.so.0": "2dcff6b049c3f3cda78b6d93da974418af4012ed4a926f6616e66f78abc68b83"
+    },
+    "path": "pool/universe/x/xcb-util-cursor",
+    "version": "0.1.6-1"
+  },
+  "xcb-util-image": {
+    "files": {
+      "xcb-util-image_0.4.0-2build2.debian.tar.xz": "40a2cadaaf682c5436402537e54f7c344abb49095ea9a4492e11974dfc637f89",
+      "xcb-util-image_0.4.0-2build2.dsc": "3d64fe8ce45a4be2bb8f707faeacd01d6f8cf1dbcb76c602339e902d2663c4a4",
+      "xcb-util-image_0.4.0.orig.tar.bz2": "2db96a37d78831d643538dd1b595d7d712e04bdccf8896a5e18ce0f398ea2ffc"
+    },
+    "libraries": {
+      "libxcb-image.so.0": "3f2ef61eab106ede1bd29a3939d87be6b71c0e385a45b0c86426b18970d935b3"
+    },
+    "path": "pool/universe/x/xcb-util-image",
+    "version": "0.4.0-2build2"
+  },
+  "xcb-util-keysyms": {
+    "files": {
+      "xcb-util-keysyms_0.4.1-1build1.debian.tar.xz": "12bd8938c55f976ccfbccb5306445c42835b3f128f350d6e265c0a7a8484d5cb",
+      "xcb-util-keysyms_0.4.1-1build1.dsc": "d259963934e72438978e8f56815a4eb9e13f5a0ba696017e7ca66b02e4774629",
+      "xcb-util-keysyms_0.4.1.orig.tar.xz": "7c260a5294412aed429df1da2f8afd3bd07b7cba3fec772fba15a613a6d5c638"
+    },
+    "libraries": {
+      "libxcb-keysyms.so.1": "5afe2a5f4148141cf64d23ec8b959205348e3a64e816a6731bf46330d49038e8"
+    },
+    "path": "pool/universe/x/xcb-util-keysyms",
+    "version": "0.4.1-1build1"
+  },
+  "xcb-util-renderutil": {
+    "files": {
+      "xcb-util-renderutil_0.3.10-1build1.debian.tar.xz": "de041966b73f3ad006048e724a1c3972c3783b810186975b7c7afce7a641b9f7",
+      "xcb-util-renderutil_0.3.10-1build1.dsc": "26e87757cc3d0687592ecd8eb8460cf2d80ebbb36613c1413f031f6317dfbf10",
+      "xcb-util-renderutil_0.3.10.orig.tar.xz": "3e15d4f0e22d8ddbfbb9f5d77db43eacd7a304029bf25a6166cc63caa96d04ba"
+    },
+    "libraries": {
+      "libxcb-render-util.so.0": "d89d80e992ed181361e06ea71c20eaa8b738815d573aa1442b1b6382124673e9"
+    },
+    "path": "pool/universe/x/xcb-util-renderutil",
+    "version": "0.3.10-1build1"
+  },
+  "xcb-util-wm": {
+    "files": {
+      "xcb-util-wm_0.4.2-1build1.debian.tar.xz": "bb094d6815fd208e8d2d65cbe123d38f8c90a1038b5c96006d0c41360ae56e3b",
+      "xcb-util-wm_0.4.2-1build1.dsc": "8a7eb51805614974a431a9974351775e37672c3e97c6f4f5f63bb14d2ca168ad",
+      "xcb-util-wm_0.4.2.orig.tar.xz": "62c34e21d06264687faea7edbf63632c9f04d55e72114aa4a57bb95e4f888a0b"
+    },
+    "libraries": {
+      "libxcb-icccm.so.4": "6e0b9a8351300e8e6e78724943c2dcb316d0a79ad7015c9a6c41083a570acaff"
+    },
+    "path": "pool/universe/x/xcb-util-wm",
+    "version": "0.4.2-1build1"
+  },
+  "xz-utils": {
+    "files": {
+      "xz-utils_5.8.3-1ubuntu0.1.debian.tar.xz": "44f27c327b710e6d2215e9b518cf13b0ec3619ae2583cb030dfeb59e999bf982",
+      "xz-utils_5.8.3-1ubuntu0.1.dsc": "769acc95d5342336a630b58bc0133c164c04c3b674e7b71f12cb2eec6db5a004",
+      "xz-utils_5.8.3.orig.tar.xz": "fff1ffcf2b0da84d308a14de513a1aa23d4e9aa3464d17e64b9714bfdd0bbfb6"
+    },
+    "libraries": {
+      "liblzma.so.5": "515749273a91ca5e3b273b4025dc2c1f8827f90005baea0ab85ffb594e74f72f"
+    },
+    "path": "pool/main/x/xz-utils",
+    "version": "5.8.3-1ubuntu0.1"
+  },
+  "zlib": {
+    "files": {
+      "zlib_1.3.dfsg+really1.3.1-1ubuntu3.2.debian.tar.xz": "df40cd680516e9c2fd77f944b76fba57df120dfe48e00c01dc6c088fb561b2b3",
+      "zlib_1.3.dfsg+really1.3.1-1ubuntu3.2.dsc": "e7012a36c8353c8699caccde7e7dcd9fd6524cb572ecd075b1065e867f681213",
+      "zlib_1.3.dfsg+really1.3.1.orig.tar.gz": "60dd315c07f616887caa029408308a018ace66e3d142726a97db164b3b8f69fb"
+    },
+    "libraries": {
+      "libz.so.1": "27fa6c6cb94fb5b099ead61758a300dbc392d1dbf307fff6c16a9b8e57fdc9de"
+    },
+    "path": "pool/main/z/zlib",
+    "version": "1:1.3.dfsg+really1.3.1-1ubuntu3.2"
+  }
+}

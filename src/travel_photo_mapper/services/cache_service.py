@@ -5,7 +5,7 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
-from PyQt6.QtCore import QStandardPaths
+from PySide6.QtCore import QStandardPaths
 
 from travel_photo_mapper.models.photo import PhotoInfo
 
@@ -55,6 +55,11 @@ class CacheService:
             )
         if "metadata_error" not in columns:
             self.conn.execute("ALTER TABLE photos ADD COLUMN metadata_error TEXT")
+        # Version 2 reads capture times and lenses from the nested EXIF IFD.
+        # Mark old cache rows stale once. User edits live in saved_trips.sqlite.
+        if self.conn.execute("PRAGMA user_version").fetchone()[0] < 2:
+            self.conn.execute("UPDATE photos SET mtime_ns = NULL")
+            self.conn.execute("PRAGMA user_version = 2")
         self.conn.commit()
 
     def get(self, path: Path) -> PhotoInfo | None:

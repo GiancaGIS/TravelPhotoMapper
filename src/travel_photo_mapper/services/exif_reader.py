@@ -13,6 +13,7 @@ from travel_photo_mapper.models.photo import PhotoInfo
 
 register_heif_opener()
 
+EXIF_IFD = 34665
 GPS_TAG = 34853
 DATETIME_ORIGINAL_TAG = 36867
 DATETIME_DIGITIZED_TAG = 36868
@@ -88,8 +89,11 @@ def read_photo_metadata(path: Path) -> PhotoInfo:
             info.width, info.height = image.size
             exif = image.getexif()
 
+            capture = exif.get_ifd(EXIF_IFD) if EXIF_IFD in exif else {}
             dt = (
-                exif.get(DATETIME_ORIGINAL_TAG)
+                capture.get(DATETIME_ORIGINAL_TAG)
+                or exif.get(DATETIME_ORIGINAL_TAG)
+                or capture.get(DATETIME_DIGITIZED_TAG)
                 or exif.get(DATETIME_DIGITIZED_TAG)
                 or exif.get(DATETIME_TAG)
             )
@@ -108,7 +112,7 @@ def read_photo_metadata(path: Path) -> PhotoInfo:
             ).strip()
             info.camera_model = camera or None
 
-            lens = exif.get(LENS_MODEL_TAG)
+            lens = capture.get(LENS_MODEL_TAG) or exif.get(LENS_MODEL_TAG)
             if isinstance(lens, bytes):
                 lens = lens.decode(errors="ignore")
             info.lens_model = str(lens).strip() if lens else None

@@ -52,6 +52,15 @@ class HtmlAlbumTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
+    def test_album_uses_selected_cover_and_groups_days_before_map(self):
+        second = PhotoInfo(self.source, "alt.jpg", datetime(2026, 8, 25))
+        path = export_html_album(self.root / "album", "Roma", [self.photo, second], cover_row=1)
+        document = path.read_text(encoding="utf-8")
+        self.assertIn('<img src="photos/00002.jpg" alt="">', document)
+        self.assertIn("25 agosto 2026", document)
+        self.assertIn('<select id="jump"', document)
+        self.assertLess(document.index('<section id="gallery"'), document.index('<section id="map-section"'))
+
     def test_album_is_portable_and_derivatives_have_no_exif(self):
         progress = []
         path = export_html_album(self.root / "album", "Roma", [self.photo],
@@ -64,7 +73,7 @@ class HtmlAlbumTests(unittest.TestCase):
         self.assertGreater(len(parser.assets), 0)
         self.assertTrue(all((relocated / asset).is_file() for asset in parser.assets))
         with Image.open(relocated / "photos/00001.jpg") as derivative:
-            self.assertEqual(derivative.size, (960, 1920))
+            self.assertEqual(derivative.size, (1200, 2400))
             self.assertEqual(dict(derivative.getexif()), {})
         with Image.open(relocated / "thumbnails/00001.jpg") as thumbnail:
             self.assertLessEqual(thumbnail.width, 480)

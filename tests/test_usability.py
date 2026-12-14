@@ -7,11 +7,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from PIL import Image
-from PyQt6.QtCore import pyqtSignal
-from PyQt6.QtWidgets import QApplication, QListView, QWidget
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import QApplication, QListView, QWidget
 
 from travel_photo_mapper.models.photo import PhotoInfo
 from travel_photo_mapper.services.photo_scanner import PhotoScannerWorker
+from travel_photo_mapper.services.thumbnail_service import ensure_thumbnail
 from travel_photo_mapper.ui.main_window import MainWindow
 from travel_photo_mapper.ui.photo_viewer import load_original_image
 from travel_photo_mapper.ui.timeline_widget import TimelineWidget
@@ -21,15 +22,12 @@ APP = QApplication.instance() or QApplication(["TravelPhotoMapper-tests"])
 
 
 class DummyMapWidget(QWidget):
-    photo_selected = pyqtSignal(int)
+    photo_selected = Signal(int)
 
     def set_photos(self, *_args):
         pass
 
     def fit_all_photos(self):
-        pass
-
-    def set_heatmap_visible(self, _visible):
         pass
 
     def set_route_visible(self, _visible):
@@ -77,6 +75,21 @@ class MainWindowLayoutTests(unittest.TestCase):
 
 
 class OriginalImageTests(unittest.TestCase):
+    def test_fast_jpeg_thumbnail_preserves_exif_orientation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "portrait.jpg"
+            metadata = Image.Exif()
+            metadata[274] = 6
+            Image.new("RGB", (2400, 1200), "blue").save(path, exif=metadata)
+            with patch("travel_photo_mapper.services.thumbnail_service._cache_dir", return_value=root):
+                thumb = ensure_thumbnail(path, (360, 240))
+                with Image.open(thumb) as image:
+                    self.assertEqual(image.size, (120, 240))
+                    self.assertNotIn(274, image.getexif())
+                original = load_original_image(path)
+                self.assertEqual((original.width(), original.height()), (1200, 2400))
+
     def test_loads_original_dimensions(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "original.jpg"

@@ -10,8 +10,9 @@ else
     source .venv/bin/activate
 fi
 
-if ! python -m pip show travel-photo-mapper >/dev/null 2>&1; then
+if ! python build_tools/check_runtime.py >/dev/null 2>&1; then
     python -m pip install -e .
+    python build_tools/check_runtime.py --repair-qt
 fi
 
 python -m travel_photo_mapper

@@ -8,8 +8,8 @@ from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote
 
-from PyQt6.QtCore import QObject, QUrl, pyqtSignal
-from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
+from PySide6.QtCore import QObject, QUrl, Signal
+from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
 from travel_photo_mapper.app_info import APP_NAME, APP_VERSION, GITHUB_REPOSITORY
 
@@ -100,7 +100,7 @@ def retry_delay(headers: dict[str, str], now: float | None = None) -> int:
 class UpdateChecker(QObject):
     """One asynchronous GitHub request at a time, with caching and rate-limit handling."""
 
-    finished = pyqtSignal(object)
+    finished = Signal(object)
 
     def __init__(self, parent=None, *, manager=None, current_version=APP_VERSION):
         super().__init__(parent)
@@ -177,7 +177,7 @@ class UpdateChecker(QObject):
                 else:
                     result = release_result(payload, self._current_version)
                     if result.status in ("available", "up_to_date"):
-                        self._etag = bytes(reply.rawHeader(b"ETag"))
+                        self._etag = headers.get("etag", "").encode("ascii", errors="ignore")
                         self._cached_result = result
             else:
                 result = UpdateResult("invalid_response")

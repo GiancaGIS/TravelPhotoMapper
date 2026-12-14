@@ -1,14 +1,16 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "travel-photo-mapper"
+version = "2.0.0"
+authors = [{name = "GiancaGIS"}]
 description = "Explore travel photos by place and time."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
-dynamic = ["version", "dependencies"]
+dynamic = ["dependencies"]
 
 [project.gui-scripts]
 travel-photo-mapper = "travel_photo_mapper.main:main"
@@ -18,8 +20,7 @@ where = ["src"]
 namespaces = false
 
 [tool.setuptools.package-data]
-travel_photo_mapper = ["assets/*.png", "assets/*.ico"]
+travel_photo_mapper = ["assets/*.png", "assets/*.ico", "assets/*.svg"]
 
 [tool.setuptools.dynamic]
-version = {attr = "travel_photo_mapper.app_info.APP_VERSION"}
 dependencies = {file = ["requirements.txt"]}

@@ -9,9 +9,10 @@ from pathlib import Path
 from typing import Callable
 
 from PIL import Image, ImageOps
-from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
+from PySide6.QtCore import QObject, Signal, Slot
 from pillow_heif import register_heif_opener
 
+from travel_photo_mapper.album_layout import ALBUM_STYLE, album_sections
 from travel_photo_mapper.i18n import TRANSLATIONS
 from travel_photo_mapper.models.photo import PhotoInfo
 
@@ -47,6 +48,7 @@ def export_html_album(
     include_gps: bool = True,
     progress: Callable[[int, int], None] | None = None,
     cancelled: Callable[[], bool] | None = None,
+    *, cover_row: int = 0,
 ) -> Path:
     """Publish a complete, relocatable album only after every image is ready."""
     if not photos:
@@ -75,11 +77,11 @@ def export_html_album(
             try:
                 with Image.open(photo.path) as original:
                     oriented = ImageOps.exif_transpose(original)
-                    oriented.thumbnail((1920, 1920))
+                    oriented.thumbnail((3840, 3840), Image.Resampling.LANCZOS)
                     rgba = oriented.convert("RGBA")
                     image = Image.new("RGB", rgba.size, "white")
                     image.paste(rgba, mask=rgba.getchannel("A"))
-                    image.save(stage / "photos" / filename, quality=88, optimize=True, exif=b"")
+                    image.save(stage / "photos" / filename, quality=94, subsampling=0, optimize=True, exif=b"")
                     image.thumbnail((480, 360))
                     image.save(stage / "thumbnails" / filename, quality=83, optimize=True, exif=b"")
             except Exception as exc:
@@ -93,19 +95,31 @@ def export_html_album(
                     and -180 <= photo.longitude <= 180):
                 entry["coordinates"] = [photo.latitude, photo.longitude]
             entries.append(entry)
+            clock = photo.taken_at.strftime("%H:%M") if photo.taken_at else ""
             cards.append(
-                f'<a class="card" id="photo-{index}" href="photos/{filename}" data-index="{index}">'
-                f'<div class="image-wrap"><img src="thumbnails/{filename}" loading="lazy" '
-                f'alt="{escape(photo.filename, quote=True)}" width="480" height="360"></div>'
-                f'<div class="caption"><span class="number">{index + 1:02d}</span><div>'
-                f'<h2>{escape(photo.filename)}</h2><p>{escape(date_text)}</p></div></div></a>'
+                f'<a class="card" id="photo-{index}" href="photos/{filename}" data-index="{index}" '
+                f'title="{escape(photo.filename)} · {escape(date_text)}">'
+                f'<div class="pic"><img src="thumbnails/{filename}" loading="lazy" '
+                f'alt="{escape(photo.filename)}" width="480" height="360"></div>'
+                f'<div class="caption"><span>{escape(photo.filename)}</span><time>{clock}</time></div></a>'
             )
             if progress:
                 progress(index + 1, len(photos))
         check_cancelled()
         gps_count = sum("coordinates" in entry for entry in entries)
-        dated = [photo.taken_at for photo in photos if photo.taken_at]
-        dates = f"{min(dated):%d/%m/%Y} — {max(dated):%d/%m/%Y}" if dated else ""
+        sections, dates = album_sections(photos, language)
+        options, groups = [], []
+        for n, section in enumerate(sections, 1):
+            end = sections[n]["start"] if n < len(sections) else len(cards)
+            heading = escape(section["title"])
+            options.append(f'<option value="day-{n}">{heading}</option>')
+            groups.append(
+                f'<div class="section-heading" id="day-{n}"><span class="number">{n:02}</span>'
+                f'<h2>{heading}</h2><span class="quantity">{escape(section["count"])}</span></div>'
+                '<div class="grid">' + "\n".join(cards[section["start"]:end]) + '</div>'
+            )
+        if not 0 <= cover_row < len(entries):
+            cover_row = 0
         count_key = "count.photos.one" if len(photos) == 1 else "count.photos.other"
         count = messages[count_key].format(count=len(photos))
         tokens = {
@@ -113,11 +127,14 @@ def export_html_album(
             "TITLE": escape(title),
             "DATES": escape(dates),
             "COUNT": escape(count),
-            "CARDS": "\n".join(cards),
+            "COVER": entries[cover_row]["src"],
+            "CARDS": "\n".join(groups),
+            "OPTIONS": "".join(options),
+            "JUMP_HIDDEN": " hidden" if len(options) < 2 else "",
             "DATA": json.dumps(entries, ensure_ascii=True, allow_nan=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"),
             "MAP_HIDDEN": "" if gps_count else " hidden",
         }
-        for key in ("eyebrow", "gallery", "map", "load_map", "map_hint", "map_loading", "map_error", "previous", "next", "close", "footer"):
+        for key in ("eyebrow", "jump", "gallery", "map", "load_map", "map_hint", "map_loading", "map_error", "previous", "next", "close", "footer"):
             tokens[key.upper()] = escape(messages[f"album.page.{key}"])
         tokens["ROUTE_WARNING"] = escape(messages["export.route_warning"])
         # One-pass replacement: titles and filenames may themselves contain token-like text.
@@ -129,23 +146,24 @@ def export_html_album(
 
 
 class AlbumExportWorker(QObject):
-    progress = pyqtSignal(int, int)
-    finished = pyqtSignal(str)
-    failed = pyqtSignal(str)
-    cancelled = pyqtSignal()
+    progress = Signal(int, int)
+    finished = Signal(str)
+    failed = Signal(str)
+    cancelled = Signal()
 
-    def __init__(self, destination, title, photos, language, include_gps):
+    def __init__(self, destination, title, photos, language, include_gps, cover_row=0):
         super().__init__()
         self.arguments = (destination, title, list(photos), language, include_gps)
+        self.cover_row = cover_row
         self._cancel_requested = False
 
     def request_cancel(self):
         self._cancel_requested = True
 
-    @pyqtSlot()
+    @Slot()
     def run(self):
         try:
-            result = export_html_album(*self.arguments, progress=self.progress.emit,
+            result = export_html_album(*self.arguments, cover_row=self.cover_row, progress=self.progress.emit,
                                        cancelled=lambda: self._cancel_requested)
             self.finished.emit(str(result))
         except AlbumCancelled:
@@ -161,56 +179,82 @@ ALBUM_HTML = r'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>@@TITLE@@ · Travel Photo Mapper</title>
-<style>
-:root{color-scheme:light;--ink:#253d3b;--teal:#21695f;--paper:#f7f5ef;--muted:#667875}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #d6a333;outline-offset:4px}
-header,main,footer{max-width:1240px;margin:auto;padding:0 36px}header{padding-top:62px;padding-bottom:36px;border-bottom:1px solid #d8ded4}
-.eyebrow{text-transform:uppercase;letter-spacing:.2em;font-size:11px;font-weight:700;color:var(--teal);margin:0 0 16px}
-h1{font:clamp(36px,6vw,76px)/1.1 Georgia,serif;margin:0 0 22px;overflow-wrap:anywhere;max-width:1000px}
-.meta{display:flex;flex-wrap:wrap;gap:12px 26px;color:var(--muted);font-size:14px}.meta span:first-child{color:var(--teal);font-weight:600}
-nav{display:flex;gap:24px;margin-top:28px}nav a{font-size:13px;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--teal);padding-bottom:5px}
-.section-heading{display:flex;align-items:center;gap:14px;margin:36px 0 22px}.section-heading span{font-size:11px;letter-spacing:.12em;color:var(--teal)}
-.section-heading h2{font:26px Georgia,serif;margin:0}.section-heading:after{content:"";height:1px;background:#d8ded4;flex:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 22px}.card{color:inherit;text-decoration:none;background:#fff;border:1px solid #e2e5dc;border-radius:8px;overflow:hidden;transition:transform .15s,box-shadow .15s;min-width:0}
-.card:hover{transform:translateY(-3px);box-shadow:0 8px 22px #253d3b12}.card.selected{outline:3px solid var(--teal);outline-offset:3px}
-.image-wrap{aspect-ratio:4/3;overflow:hidden;background:#e6eae1}.image-wrap img{display:block;width:100%;height:100%;object-fit:cover}
-.caption{display:flex;gap:13px;padding:18px}.caption>div{min-width:0}.number{font:20px Georgia,serif;color:#8c9d8c}.caption h2{font-size:13px;margin:0 0 5px;overflow-wrap:anywhere;font-weight:600}.caption p{font-size:11px;color:var(--muted);margin:0}
-#map{height:420px;background:#e5eae1;border:1px solid #d8ded4;border-radius:8px;position:relative}.map-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
-.primary{background:var(--teal);border:0;color:#fff;padding:12px 22px;border-radius:5px}.map-placeholder p{max-width:460px;font-size:13px;color:var(--muted);margin:0}
-.map-note{font-size:12px;color:var(--muted);margin:12px 0 0}footer{margin-top:54px;padding-top:24px;padding-bottom:36px;border-top:1px solid #d8ded4;font-size:12px;color:var(--muted)}
-dialog{border:0;border-radius:10px;padding:16px;background:#142724;color:#fff;width:min(1100px,94vw);max-height:95vh}dialog::backdrop{background:#0c1816e8}
-.viewer-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}#viewer-caption{font-size:13px;overflow-wrap:anywhere;margin:0}
-dialog button{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:5px;padding:8px 14px}#viewer-image{display:block;width:100%;height:min(68vh,800px);object-fit:contain}.viewer-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
-[hidden]{display:none!important}@media(max-width:600px){header,main,footer{padding-left:20px;padding-right:20px}header{padding-top:36px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.caption{padding:12px;gap:8px}.number{display:none}.caption p{font-size:10px}#map{height:320px}}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
+<style>''' + ALBUM_STYLE + r'''
+#map-section{margin-top:42px}
+#map{min-height:220px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#map.leaflet-container{height:clamp(320px,60vh,570px)}
+.map-placeholder{min-height:220px;display:grid;place-content:center;justify-items:center;
+  text-align:center;padding:26px;gap:14px;background:radial-gradient(#15595224 1px,transparent 1px) 0 0/14px 14px}
+.primary{background:#0d625c;color:white;border:0;border-radius:26px;padding:12px 23px;font-weight:600}
+.primary:hover{background:#154947}
+.primary:disabled{opacity:.65}
+.map-placeholder p{max-width:460px;color:var(--ink);font-size:14px;margin:0}
+.map-note,footer{font-size:13px;color:var(--muted)}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;text-align:center}
 </style>
 </head>
 <body>
-<header><p class="eyebrow">@@EYEBROW@@ · Travel Photo Mapper</p><h1>@@TITLE@@</h1>
-<div class="meta"><span>@@COUNT@@</span><span>@@DATES@@</span></div>
-<nav><a href="#gallery">@@GALLERY@@</a><a href="#map-section"@@MAP_HIDDEN@@>@@MAP@@</a></nav></header>
 <main>
-<section id="map-section"@@MAP_HIDDEN@@><div class="section-heading"><span>01</span><h2>@@MAP@@</h2></div>
+<header class="journal">
+  <img src="@@COVER@@" alt="">
+  <div class="intro"><div class="kicker">@@EYEBROW@@</div><h1>@@TITLE@@</h1>
+    <div class="meta"><span>@@COUNT@@</span><span class="period">@@DATES@@</span></div>
+  </div>
+  <nav><select id="jump" aria-label="@@JUMP@@"@@JUMP_HIDDEN@@><option value="">@@JUMP@@</option>@@OPTIONS@@</select>
+    <a href="#map-section"@@MAP_HIDDEN@@>@@MAP@@ ↓</a></nav>
+</header>
+<section id="gallery" aria-label="@@GALLERY@@">@@CARDS@@</section>
+<section id="map-section"@@MAP_HIDDEN@@><div class="section-heading"><h2>@@MAP@@</h2></div>
 <div id="map"><div class="map-placeholder"><button class="primary" id="load-map">@@LOAD_MAP@@</button><p id="map-status" role="status" data-loading="@@MAP_LOADING@@" data-error="@@MAP_ERROR@@">@@MAP_HINT@@</p></div></div>
 <p class="map-note">@@ROUTE_WARNING@@</p></section>
-<section id="gallery"><div class="section-heading"><h2>@@GALLERY@@</h2></div><div class="grid">@@CARDS@@</div></section>
-</main>
 <footer>@@FOOTER@@ · Travel Photo Mapper</footer>
-<dialog id="viewer" aria-label="@@GALLERY@@"><div class="viewer-top"><p id="viewer-caption"></p><button id="close-viewer">@@CLOSE@@</button></div>
-<img id="viewer-image" alt=""><div class="viewer-controls"><button id="previous">← @@PREVIOUS@@</button><span id="viewer-count"></span><button id="next">@@NEXT@@ →</button></div></dialog>
+</main>
+<dialog id="viewer" aria-label="@@GALLERY@@">
+  <div class="bar"><span class="filename" id="viewer-caption"></span><button id="close-viewer">@@CLOSE@@ ×</button></div>
+  <div id="frame"><img id="viewer-image" alt=""></div>
+  <div class="bar"><button id="previous">← @@PREVIOUS@@</button><span class="position" id="viewer-count"></span><button id="next">@@NEXT@@ →</button></div>
+</dialog>
 <script id="album-data" type="application/json">@@DATA@@</script>
 <script>
 'use strict';
 const photos = JSON.parse(document.getElementById('album-data').textContent);
 const viewer = document.getElementById('viewer');
 const markers = new Map();
-let selected = 0, map;
+const jump = document.getElementById('jump');
+jump.onchange = () => {
+  document.getElementById(jump.value)?.scrollIntoView();
+  jump.selectedIndex = 0;
+};
+let selected = 0, map, sequence = 0;
+const preload = new Map();
+function fullImage(index) {
+  const photo = photos[index];
+  if (!preload.has(index)) {
+    const image = new Image();
+    image.alt = photo.filename;
+    image.src = photo.src;
+    preload.set(index, image);
+  }
+  return preload.get(index);
+}
 function selectPhoto(index) {
   selected = (index + photos.length) % photos.length;
   const photo = photos[selected];
-  document.getElementById('viewer-image').src = photo.src;
-  document.getElementById('viewer-image').alt = photo.filename;
+  const current = ++sequence;
+  const image = fullImage(selected);
+  const nearby = [selected, (selected + 1) % photos.length, (selected + photos.length - 1) % photos.length];
+  for (const key of preload.keys()) if (!nearby.includes(key)) preload.delete(key);
+  image.decode().then(() => {
+    if (current !== sequence || !viewer.open) return;
+    image.id = 'viewer-image';
+    document.getElementById('viewer-image').replaceWith(image);
+    nearby.forEach(fullImage);
+  }).catch(() => {
+    if (current === sequence) {
+      image.id = 'viewer-image';
+      document.getElementById('viewer-image').replaceWith(image);
+    }
+  });
   document.getElementById('viewer-caption').textContent = photo.filename + ' · ' + photo.date;
   document.getElementById('viewer-count').textContent = (selected + 1) + ' / ' + photos.length;
   document.querySelector('.card.selected')?.classList.remove('selected');
@@ -222,6 +266,7 @@ document.querySelectorAll('.card').forEach(card => card.addEventListener('click'
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault(); selectPhoto(Number(card.dataset.index));
 }));
+viewer.onclose = () => { if (!viewer.open) { sequence++; preload.clear(); } };
 document.getElementById('close-viewer').onclick = () => viewer.close();
 document.getElementById('previous').onclick = () => selectPhoto(selected - 1);
 document.getElementById('next').onclick = () => selectPhoto(selected + 1);
@@ -235,7 +280,7 @@ let mapContainer = document.getElementById('map');
 const mapPlaceholder = mapContainer.firstElementChild;
 const mapStatus = document.getElementById('map-status');
 const mapResources = new Map();
-function loadMapResource(url, stylesheet = false) {
+function loadMapResource(url, integrity, stylesheet = false) {
   if (mapResources.has(url)) return mapResources.get(url);
   const promise = new Promise((resolve, reject) => {
     const element = document.createElement(stylesheet ? 'link' : 'script');
@@ -246,6 +291,8 @@ function loadMapResource(url, stylesheet = false) {
     const timeout = setTimeout(fail, 15000);
     element.onload = () => { clearTimeout(timeout); resolve(); };
     element.onerror = fail;
+    element.crossOrigin = 'anonymous';
+    element.integrity = integrity;
     if (stylesheet) { element.rel = 'stylesheet'; element.href = url; }
     else element.src = url;
     document.head.appendChild(element);
@@ -276,12 +323,12 @@ loadMap.onclick = async () => {
   };
   try {
     await Promise.all([
-      loadMapResource('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', true),
-      loadMapResource('https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css', true),
-      loadMapResource('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'),
-      loadMapResource('https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js')
+      loadMapResource('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H', true),
+      loadMapResource('https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css', 'sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK', true),
+      loadMapResource('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH'),
+      loadMapResource('https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js', 'sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL')
     ]);
-    await loadMapResource('https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js');
+    await loadMapResource('https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js', 'sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS');
     mapContainer.replaceChildren();
     const coordinates = photos.filter(photo => photo.coordinates).map(photo => photo.coordinates);
     map = L.map('map', {scrollWheelZoom:false, maxZoom:19});
